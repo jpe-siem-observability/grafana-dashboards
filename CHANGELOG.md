@@ -1,5 +1,24 @@
 # Changelog
 
+## [1.56.0](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.55.0...v1.56.0) (2026-12-12)
+
+
+### Features
+
+* **alerting:** compact the grouped critical Slack message ([#234](https://github.com/jpe-siem-observability/grafana-dashboards/issues/234)) ([885971e](https://github.com/jpe-siem-observability/grafana-dashboards/commit/885971e480c7a74b7a09c1057c79dd661214204c))
+* **alerting:** group every route per rule and set group and repeat intervals by severity ([#232](https://github.com/jpe-siem-observability/grafana-dashboards/issues/232)) ([125d85a](https://github.com/jpe-siem-observability/grafana-dashboards/commit/125d85adeea7d368c1b97126a5403b0eba328b77))
+* **alerting:** warn when the Splunk host filesystems run low on space ([#233](https://github.com/jpe-siem-observability/grafana-dashboards/issues/233)) ([bc410fc](https://github.com/jpe-siem-observability/grafana-dashboards/commit/bc410fc2912409440d374c48d830bd42a95fa169))
+* **dashboards:** add Local LLM utilisation dashboard with one row per GPU host ([#228](https://github.com/jpe-siem-observability/grafana-dashboards/issues/228)) ([262c6cf](https://github.com/jpe-siem-observability/grafana-dashboards/commit/262c6cf8ca7a4730f62614f0d1c9ca95ba1d6c89))
+* **github-ci-runners:** add CI speed target panels ([#227](https://github.com/jpe-siem-observability/grafana-dashboards/issues/227)) ([9f55990](https://github.com/jpe-siem-observability/grafana-dashboards/commit/9f5599053591c761605a47d08f1629ccedf3b8b7))
+
+
+### Bug Fixes
+
+* **alerting:** one grouped Slack post per critical rule with short hostnames ([#229](https://github.com/jpe-siem-observability/grafana-dashboards/issues/229)) ([ea6b7ac](https://github.com/jpe-siem-observability/grafana-dashboards/commit/ea6b7ac64264f1f52e381d5f222ecefb1e55ded5))
+* **alerting:** put each grouped critical alert on its own Slack line ([b6b230c](https://github.com/jpe-siem-observability/grafana-dashboards/commit/b6b230cd1a6544632d587087cdb3f8c7f5d894fe))
+* **alerting:** put each grouped critical alert on its own Slack line ([#235](https://github.com/jpe-siem-observability/grafana-dashboards/issues/235)) ([86460fe](https://github.com/jpe-siem-observability/grafana-dashboards/commit/86460fe8a54c4f0b150784c692e31823b3b640d2))
+* **alerting:** route the OpenRouter 100-cent spend and router-quota rules at warning severity ([#231](https://github.com/jpe-siem-observability/grafana-dashboards/issues/231)) ([de07bea](https://github.com/jpe-siem-observability/grafana-dashboards/commit/de07bead053f3a669d17c5b0531b79534c8e7b19))
+
 ## [1.55.0](https://github.com/dryvist/grafana-dashboards/compare/v1.54.0...v1.55.0) (2026-12-05)
 
 
