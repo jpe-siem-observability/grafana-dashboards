@@ -176,19 +176,20 @@ func TestSlackTitleAndTextUseCompactGroupedAlerts(t *testing.T) {
 
 	twentyFiveFiring := make([]alert, 25)
 	twentyFiveResolved := make([]alert, 25)
-	wantTwentyFiveHosts := make([]string, 25)
+	wantTwentyFiveLines := make([]string, 25)
 	for i := range twentyFiveFiring {
 		guest := fmt.Sprintf("guest-%02d", i+1)
 		twentyFiveFiring[i] = alert{Labels: map[string]string{"guest": guest}}
 		twentyFiveResolved[i] = alert{Labels: map[string]string{"guest": guest}}
-		wantTwentyFiveHosts[i] = guest
+		wantTwentyFiveLines[i] = guest
 	}
 
 	cases := []struct {
 		name      string
 		message   notification
 		wantTitle string
-		wantText  string
+		wantText    string
+		wantMessage string
 	}{
 		{
 			name: "one firing alert keeps the detailed line",
@@ -200,34 +201,55 @@ func TestSlackTitleAndTextUseCompactGroupedAlerts(t *testing.T) {
 			wantText:  "• guest-1 — Disk pressure (123)\n<https://example.test/runbook|Open>",
 		},
 		{
-			name: "three firing alerts use a comma list and show the node",
+			name: "three firing alerts use one line per alert and one group link",
 			message: notification{
 				Alerts:       alertList{Firing: threeFiring},
 				CommonLabels: map[string]string{"alertname": "CPU pressure"},
 			},
 			wantTitle: "🔴 CPU pressure · 3",
-			wantText:  "guest-1 (pve-a), guest-2, guest-3\n<https://example.test/dashboard|Open>",
+			wantText:    "guest-1 (pve-a)\nguest-2\nguest-3\n<https://example.test/dashboard|Open>",
+			wantMessage: "🔴 CPU pressure · 3\nguest-1 (pve-a)\nguest-2\nguest-3\n<https://example.test/dashboard|Open>",
 		},
 		{
-			name: "twenty five firing alerts show twenty hosts and the remainder",
+			name: "same host alerts show their differing mount points",
+			message: notification{
+				Alerts: alertList{Firing: []alert{
+					{
+						Labels:       map[string]string{"guest": "guest-1", "mountpoint": "/"},
+						Annotations:  map[string]string{"short": "/"},
+						DashboardURL: "https://example.test/dashboard",
+					},
+					{
+						Labels:      map[string]string{"guest": "guest-1", "mountpoint": "/var"},
+						Annotations: map[string]string{"short": "/var"},
+					},
+				}},
+				CommonLabels: map[string]string{"alertname": "Disk pressure"},
+			},
+			wantTitle:   "🔴 Disk pressure · 2",
+			wantText:    "guest-1 · mountpoint=/\nguest-1 · mountpoint=/var\n<https://example.test/dashboard|Open>",
+			wantMessage: "🔴 Disk pressure · 2\nguest-1 · mountpoint=/\nguest-1 · mountpoint=/var\n<https://example.test/dashboard|Open>",
+		},
+		{
+			name: "twenty five firing alerts show one line per alert",
 			message: notification{
 				Alerts:       alertList{Firing: twentyFiveFiring},
 				CommonLabels: map[string]string{"alertname": "Disk pressure"},
 			},
 			wantTitle: "🔴 Disk pressure · 25",
-			wantText:  strings.Join(wantTwentyFiveHosts[:20], ", ") + " +5 more",
+			wantText:  strings.Join(wantTwentyFiveLines, "\n"),
 		},
 		{
-			name: "twenty five resolved alerts show twenty hosts and the remainder",
+			name: "twenty five resolved alerts show one line per alert",
 			message: notification{
 				Alerts:       alertList{Resolved: twentyFiveResolved},
 				CommonLabels: map[string]string{"alertname": "Disk pressure"},
 			},
 			wantTitle: "🟢 Disk pressure · 25 recovered",
-			wantText:  strings.Join(wantTwentyFiveHosts[:20], ", ") + " +5 more",
+			wantText:  strings.Join(wantTwentyFiveLines, "\n"),
 		},
 		{
-			name: "firing and resolved alerts use two host lines and one firing link",
+			name: "firing and resolved alerts use one line per alert and one firing link",
 			message: notification{
 				Alerts: alertList{
 					Firing: []alert{
@@ -250,10 +272,10 @@ func TestSlackTitleAndTextUseCompactGroupedAlerts(t *testing.T) {
 				CommonLabels: map[string]string{"alertname": "CPU pressure"},
 			},
 			wantTitle: "🔴 CPU pressure · 2",
-			wantText:  "guest-1 CPU high, guest-2\n🟢 recovered: node-a (pve-a), guest-3\n<https://example.test/firing-runbook|Open>",
+			wantText:  "guest-1 · CPU high\nguest-2\n🟢 recovered:\nnode-a (pve-a)\nguest-3\n<https://example.test/firing-runbook|Open>",
 		},
 		{
-			name: "resolved alerts use an unprefixed host list and the first resolved link",
+			name: "resolved alerts use one line per alert and the first resolved link",
 			message: notification{
 				Alerts: alertList{Resolved: []alert{
 					{
@@ -268,7 +290,7 @@ func TestSlackTitleAndTextUseCompactGroupedAlerts(t *testing.T) {
 				CommonLabels: map[string]string{"alertname": "Memory pressure"},
 			},
 			wantTitle: "🟢 Memory pressure · 2 recovered",
-			wantText:  "guest-1, guest-2\n<https://example.test/resolved-dashboard|Open>",
+			wantText:  "guest-1\nguest-2\n<https://example.test/resolved-dashboard|Open>",
 		},
 		{
 			name: "one resolved alert keeps the detailed line",
@@ -297,7 +319,7 @@ func TestSlackTitleAndTextUseCompactGroupedAlerts(t *testing.T) {
 				CommonLabels: map[string]string{"alertname": "Disk pressure"},
 			},
 			wantTitle: "🔴 Disk pressure · 2",
-			wantText:  "guest-1 disk queue high, guest-2\n<https://example.test/generator|Open>",
+			wantText:  "guest-1 · disk queue high\nguest-2\n<https://example.test/generator|Open>",
 		},
 	}
 
@@ -312,12 +334,22 @@ func TestSlackTitleAndTextUseCompactGroupedAlerts(t *testing.T) {
 			if gotText != test.wantText {
 				t.Errorf("homelab.slack.text() = %q, want %q", gotText, test.wantText)
 			}
+			if test.wantMessage != "" && gotTitle+"\n"+gotText != test.wantMessage {
+				t.Errorf("grouped Slack message = %q, want %q", gotTitle+"\n"+gotText, test.wantMessage)
+			}
 			lineCount := 0
 			if gotText != "" {
 				lineCount = strings.Count(gotText, "\n") + 1
 			}
-			if lineCount > 3 {
-				t.Errorf("homelab.slack.text() has %d lines, want at most 3: %q", lineCount, gotText)
+			wantLineCount := len(test.message.Alerts.Firing) + len(test.message.Alerts.Resolved)
+			if strings.Contains(test.wantText, "|Open>") {
+				wantLineCount++
+			}
+			if test.message.Alerts.Firing != nil && test.message.Alerts.Resolved != nil {
+				wantLineCount++ // Recovered heading.
+			}
+			if lineCount != wantLineCount {
+				t.Errorf("homelab.slack.text() has %d lines, want %d: %q", lineCount, wantLineCount, gotText)
 			}
 			if strings.Count(gotText, "|Open>") > 1 {
 				t.Errorf("homelab.slack.text() has more than one link: %q", gotText)
