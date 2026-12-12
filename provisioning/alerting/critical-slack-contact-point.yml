@@ -45,11 +45,31 @@ templates:
       • {{ template "homelab.host" . }}{{ with .Annotations.summary }} — {{ . }}{{ end }}{{ with .Values.A }} ({{ template "homelab.num" . }}){{ end }}
       {{- end -}}
 
-      {{- /* Show up to 20 hosts, with short annotations and a count for the remainder. */ -}}
+      {{- /* Show one alert per line with short annotations and labels that differ across the group. */ -}}
       {{- define "homelab.hosts" -}}
-      {{- range $i, $alert := . -}}
-      {{- if lt $i 20 -}}{{- if gt $i 0 }}, {{ end -}}{{ template "homelab.host" $alert }}{{ with $alert.Annotations.short }} {{ . }}{{ end -}}{{- end -}}
-      {{- end -}}{{- if gt (len .) 20 }} +{{ len (slice . 20) }} more{{ end -}}
+      {{- $alerts := . -}}
+      {{- range $i, $alert := $alerts -}}
+      {{- if gt $i 0 }}{{ "\n" }}{{ end -}}
+      {{- template "homelab.host" $alert -}}
+      {{- $short := "" -}}
+      {{- with $alert.Annotations.short -}}{{- $short = . -}}{{- end -}}
+      {{- $shortIsDifferentLabel := false -}}
+      {{- range $key, $value := $alert.Labels -}}
+      {{- $labelDiffers := false -}}
+      {{- range $alerts -}}
+      {{- if ne $value (index .Labels $key) -}}{{- $labelDiffers = true -}}{{- end -}}
+      {{- end -}}
+      {{- if and $labelDiffers (eq $short $value) (not (or (eq $key "guest") (eq $key "nodename") (eq $key "instance") (eq $key "pve_node"))) -}}{{- $shortIsDifferentLabel = true -}}{{- end -}}
+      {{- end -}}
+      {{- if and $short (not $shortIsDifferentLabel) }} · {{ $short }}{{ end -}}
+      {{- range $key, $value := $alert.Labels -}}
+      {{- $labelDiffers := false -}}
+      {{- range $alerts -}}
+      {{- if ne $value (index .Labels $key) -}}{{- $labelDiffers = true -}}{{- end -}}
+      {{- end -}}
+      {{- if and $labelDiffers (or (ne $value $short) $shortIsDifferentLabel) (not (or (eq $key "guest") (eq $key "nodename") (eq $key "instance") (eq $key "pve_node"))) }} · {{ $key }}={{ $value }}{{ end -}}
+      {{- end -}}
+      {{- end -}}
       {{- end -}}
 
       {{- /* Use the first alert's first available link, if any. */ -}}
@@ -63,7 +83,7 @@ templates:
       {{- else if .Alerts.Resolved -}}🟢 {{ .CommonLabels.alertname }} · {{ len .Alerts.Resolved }} recovered{{- end -}}
       {{- end -}}
 
-      {{- /* Single alerts keep detail; grouped alerts show up to 20 hosts per state and one group link. */ -}}
+      {{- /* Single alerts keep detail; grouped alerts show one line per alert and one group link. */ -}}
       {{- define "homelab.slack.text" -}}
       {{- if .Alerts.Firing -}}
       {{- if and (eq (len .Alerts.Firing) 1) (not .Alerts.Resolved) -}}
@@ -79,7 +99,7 @@ templates:
       {{- end -}}
       {{- end -}}
       {{- if and .Alerts.Firing .Alerts.Resolved -}}
-      {{ "\n" }}🟢 recovered:{{ " " }}
+      {{ "\n🟢 recovered:\n" }}
       {{- template "homelab.hosts" .Alerts.Resolved -}}
       {{- end -}}
       {{- if .Alerts.Firing -}}
@@ -97,7 +117,7 @@ contactPoints:
         settings: &critical-slack-settings
           token: ${GRAFANA_ALERT_SLACK_BOT_TOKEN}
           recipient: ${GRAFANA_ALERT_SLACK_CRITICAL_CHANNEL_ID}
-          # Shared templates compact grouped hosts and include one group link.
+          # Shared templates list grouped alerts one per line and include one group link.
           title: '{{ template "homelab.slack.title" . }}'
           text: '{{ template "homelab.slack.text" . }}'
   - orgId: 1
