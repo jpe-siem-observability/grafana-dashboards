@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.57.0](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.56.0...v1.57.0) (2026-12-14)
+
+
+### Features
+
+* per-slot model serving utilization dashboard ([#238](https://github.com/jpe-siem-observability/grafana-dashboards/issues/238)) ([49450c2](https://github.com/jpe-siem-observability/grafana-dashboards/commit/49450c2308d2b782f91c9e84ec045eb20e4a161f))
+
 ## [1.56.0](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.55.0...v1.56.0) (2026-12-12)
 
 
