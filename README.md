@@ -58,6 +58,7 @@ root route, grouped per rule and sent as one webhook payload.
 | `dashboards/litellm-prod-v2.json` | `litellm-prod-v2` |
 | `dashboards/llm-serving-4080.json` | `llm-serving-4080` |
 | `dashboards/model-residency-memory.json` | `model-residency-memory` |
+| `dashboards/model-serving-slot-utilization.json` | `model-serving-slot-utilization` |
 | [llm-serving-benchmarks.json][bench] | `llm-serving-benchmarks` |
 | [Local inference load proof][load-proof] | `local-inference-load-proof` |
 | `dashboards/local-llm-kpi-trends.json` | `local-llm-kpi-trends` |

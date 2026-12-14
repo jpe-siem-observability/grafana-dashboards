@@ -1,0 +1,296 @@
+{
+  "uid": "model-serving-slot-utilization",
+  "title": "Model Serving Slot Utilization",
+  "description": "Slot utilization per serving backend: busy slots divided by available slots, from the recorded accelerator:slot_duty_cycle:ratio rule (in-flight requests over serving slots), so 8 busy of 16 slots reads as 50%. The time series shows each backend over the dashboard range, the stat averages the last 15 minutes, and the table lists busy and available slot counts from accelerator:serving_slots. The Mac lanes have no engine in-flight metric yet, so their duty cycle is a GPU-active-ratio proxy and their busy count is fractional.",
+  "tags": [
+    "llm",
+    "serving",
+    "slots"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 42,
+  "version": 1,
+  "refresh": "1m",
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "editable": true,
+  "templating": {
+    "list": [
+      {
+        "current": {},
+        "hide": 0,
+        "includeAll": false,
+        "label": "Data source",
+        "multi": false,
+        "name": "datasource",
+        "options": [],
+        "query": "prometheus",
+        "refresh": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "type": "datasource"
+      },
+      {
+        "name": "accelerator",
+        "label": "Backend",
+        "type": "query",
+        "datasource": "$datasource",
+        "query": "label_values(accelerator:slot_duty_cycle:ratio, accelerator)",
+        "refresh": 1,
+        "sort": 1,
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".*",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "options": []
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Slot utilization per backend",
+      "description": "Busy slots divided by available slots per backend over the dashboard time range (100 × accelerator:slot_duty_cycle:ratio; 8 busy of 16 slots is 50%). Values can exceed 100% on lanes whose engine keeps more requests in flight than it has serving slots.",
+      "datasource": "$datasource",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "editorMode": "code",
+          "expr": "100 * accelerator:slot_duty_cycle:ratio{accelerator=~\"$accelerator\"}",
+          "instant": false,
+          "range": true,
+          "legendFormat": "{{accelerator}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "decimals": 1,
+          "noValue": "No data",
+          "custom": {
+            "spanNulls": false
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 50
+              },
+              {
+                "color": "green",
+                "value": 75
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Slot utilization · last 15m",
+      "description": "Average slot utilization per backend over the last 15 minutes (accelerator:slot_duty_cycle:ratio): red below 50%, yellow from 50%, green from 75%.",
+      "datasource": "$datasource",
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 24,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "editorMode": "code",
+          "expr": "100 * avg_over_time(accelerator:slot_duty_cycle:ratio{accelerator=~\"$accelerator\"}[15m])",
+          "instant": true,
+          "range": false,
+          "legendFormat": "{{accelerator}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "decimals": 1,
+          "noValue": "No data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 50
+              },
+              {
+                "color": "green",
+                "value": 75
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "orientation": "horizontal",
+        "textMode": "value_and_name",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 3,
+      "type": "table",
+      "title": "Busy and available slots",
+      "description": "Busy and available serving slots per backend. Busy slots are the duty cycle times the lane's serving slots (its in-flight requests); available slots come from the recorded accelerator:serving_slots rule. The Mac lanes' busy count is fractional because their duty cycle is a GPU-active-ratio proxy.",
+      "datasource": "$datasource",
+      "gridPos": {
+        "x": 0,
+        "y": 12,
+        "w": 24,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "editorMode": "code",
+          "expr": "accelerator:slot_duty_cycle:ratio{accelerator=~\"$accelerator\"} * on (accelerator) accelerator:serving_slots{accelerator=~\"$accelerator\"}",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "B",
+          "editorMode": "code",
+          "expr": "accelerator:serving_slots{accelerator=~\"$accelerator\"}",
+          "format": "table",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "transformations": [
+        {
+          "id": "joinByField",
+          "options": {
+            "byField": "accelerator",
+            "mode": "outerTabular"
+          }
+        },
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "accelerator",
+                "Value #A",
+                "Value #B"
+              ]
+            }
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "accelerator": 0,
+              "Value #A": 1,
+              "Value #B": 2
+            },
+            "renameByName": {
+              "accelerator": "Backend",
+              "Value #A": "Busy slots",
+              "Value #B": "Available slots"
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No data"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Busy slots"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Available slots"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "Backend",
+            "desc": false
+          }
+        ]
+      }
+    }
+  ]
+}
