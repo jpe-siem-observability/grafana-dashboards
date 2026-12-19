@@ -8,7 +8,7 @@ templates:
     name: homelab
     template: |
       {{- /* Rounding law: <10 one decimal; <1000 whole number; else two significant digits with k/m/b suffix. */ -}}
-      {{- define "homelab.num" -}}
+      {{ define "homelab.num" -}}
       {{- if lt . 10.0 -}}{{ printf "%.1f" . }}
       {{- else if lt . 1000.0 -}}{{ printf "%.0f" . }}
       {{- else -}}
@@ -31,7 +31,7 @@ templates:
       {{- end -}}
 
       {{- /* Guest label, nodename, or short instance name; append the Proxmox node when present. */ -}}
-      {{- define "homelab.host" -}}
+      {{ define "homelab.host" -}}
       {{- if .Labels.guest -}}{{ .Labels.guest }}
       {{- else if .Labels.nodename -}}{{ .Labels.nodename }}
       {{- else if match "^((25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])[.]){3}(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])(:[0-9]+)?\\z" .Labels.instance -}}{{ reReplaceAll ":[0-9]+" "" .Labels.instance }}
@@ -41,12 +41,12 @@ templates:
       {{- end -}}
 
       {{- /* shortcut: a value of exactly 0 is not shown, because .Values returns 0 for a missing key; show zeros if a rule needs them. */ -}}
-      {{- define "homelab.line" -}}
+      {{ define "homelab.line" -}}
       • {{ template "homelab.host" . }}{{ with .Annotations.summary }} — {{ . }}{{ end }}{{ with .Values.A }} ({{ template "homelab.num" . }}){{ end }}
       {{- end -}}
 
       {{- /* Show one alert per line with short annotations and labels that differ across the group. */ -}}
-      {{- define "homelab.hosts" -}}
+      {{ define "homelab.hosts" -}}
       {{- $alerts := . -}}
       {{- range $i, $alert := $alerts -}}
       {{- if gt $i 0 }}{{ "\n" }}{{ end -}}
@@ -73,18 +73,18 @@ templates:
       {{- end -}}
 
       {{- /* Use the first alert's first available link, if any. */ -}}
-      {{- define "homelab.link" -}}
+      {{ define "homelab.link" -}}
       {{- range (slice . 0 1) -}}{{- with or .Annotations.runbook_url .DashboardURL .GeneratorURL }}{{ "\n" }}<{{ . }}|Open>{{ end -}}{{- end -}}
       {{- end -}}
 
       {{- /* Firing alerts take precedence; recovered alerts supply the count when none fire. */ -}}
-      {{- define "homelab.slack.title" -}}
+      {{ define "homelab.slack.title" -}}
       {{- if .Alerts.Firing -}}🔴 {{ .CommonLabels.alertname }} · {{ len .Alerts.Firing }}
       {{- else if .Alerts.Resolved -}}🟢 {{ .CommonLabels.alertname }} · {{ len .Alerts.Resolved }} recovered{{- end -}}
       {{- end -}}
 
       {{- /* Single alerts keep detail; grouped alerts show one line per alert and one group link. */ -}}
-      {{- define "homelab.slack.text" -}}
+      {{ define "homelab.slack.text" -}}
       {{- if .Alerts.Firing -}}
       {{- if and (eq (len .Alerts.Firing) 1) (not .Alerts.Resolved) -}}
       {{- range .Alerts.Firing -}}{{ template "homelab.line" . }}{{- end -}}

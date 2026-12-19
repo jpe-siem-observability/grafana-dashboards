@@ -23,7 +23,11 @@ def test_notification_templates_parse_and_define_all_shared_templates():
     assert len(provisioning["templates"]) == 1
     template = provisioning["templates"][0]["template"]
     assert "${" not in template
-    names = re.findall(r'{{-?\s*define\s+"([^"]+)"', template)
+    # Grafana treats the text as a group of defines only when it matches
+    # `{{\s*define`; a `{{- define` opener makes it wrap everything in one more
+    # define and provisioning then fails with invalidFormat.
+    assert not re.search(r"{{-\s*define", template)
+    names = re.findall(r'{{\s*define\s+"([^"]+)"', template)
 
     assert len(names) == len(EXPECTED_TEMPLATES)
     assert set(names) == EXPECTED_TEMPLATES
