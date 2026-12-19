@@ -7,16 +7,22 @@ RULES = {
     "container-restart-loop": (
         'changes(container_start_time_seconds{name!=""}[15m]) > 3',
         "0m",
+        "gt",
+        [0.0],
     ),
     "container-unhealthy": (
         'container_health_state{name!=""} == 0',
         "5m",
+        "lt",
+        [1.0],
     ),
     "container-disappeared": (
         'max by (instance, name) (container_last_seen{name!=""} offset 10m) '
         'unless on (instance, name) '
         'max by (instance, name) (container_last_seen{name!=""})',
         "1m",
+        "gt",
+        [0.0],
     ),
 }
 
@@ -28,7 +34,7 @@ def test_rules_use_only_the_requested_cadvisor_metrics_and_durations():
     rules = {rule["uid"]: rule for rule in groups[0]["rules"]}
     assert set(rules) == set(RULES)
 
-    for uid, (expected_expr, expected_for) in RULES.items():
+    for uid, (expected_expr, expected_for, evaluator, params) in RULES.items():
         rule = rules[uid]
         query = rule["data"][0]
         assert query["refId"] == "A"
@@ -36,6 +42,16 @@ def test_rules_use_only_the_requested_cadvisor_metrics_and_durations():
         assert " ".join(query["model"]["expr"].split()) == expected_expr
         assert rule["for"] == expected_for
         assert rule["labels"] == {"severity": "critical"}
+
+        threshold = rule["data"][1]
+        assert threshold["refId"] == "B"
+        assert threshold["datasourceUid"] == "__expr__"
+        assert threshold["model"]["type"] == "threshold"
+        assert threshold["model"]["expression"] == "A"
+        assert threshold["model"]["conditions"][0]["evaluator"] == {
+            "type": evaluator,
+            "params": params,
+        }
 
 
 def test_rules_route_to_critical_slack_and_have_one_bounded_dashboard_link():
