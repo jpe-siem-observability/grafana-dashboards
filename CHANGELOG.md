@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.59.0](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.58.0...v1.59.0) (2026-12-19)
+
+
+### Features
+
+* sandbox executor panels cover the qwen cloud and local tools ([#242](https://github.com/jpe-siem-observability/grafana-dashboards/issues/242)) ([f78d273](https://github.com/jpe-siem-observability/grafana-dashboards/commit/f78d273abd7c6cbf014a1d9f4c0124197edf09f4))
+
 ## [1.58.0](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.57.0...v1.58.0) (2026-12-19)
 
 
