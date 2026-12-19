@@ -1,7 +1,7 @@
 {
   "uid": "ai-token-offload",
   "title": "AI Token Offload",
-  "description": "Daily UTC observed token workload across Claude Code, Codex, Hermes and ZCode, router spend, latency and fallback rung per virtual key, dispatcher completion counts, token reporting coverage and a fixed pre-offload snapshot. Token workload is not billed cost or a causal estimate of savings.",
+  "description": "Daily UTC observed token workload across Claude Code, Codex, Hermes and Sandbox, router spend, latency and fallback rung per virtual key, dispatcher completion counts, token reporting coverage and a fixed pre-offload snapshot. Token workload is not billed cost or a causal estimate of savings.",
   "tags": [
     "ai-observability",
     "offload"
@@ -32,7 +32,7 @@
       },
       "options": {
         "mode": "markdown",
-        "content": "Each bar ends at 00:00 UTC and covers the preceding calendar day. The default range excludes the current partial day; keep UTC midnight boundaries when changing the range. Claude includes input, output, cache creation and cache read tokens. Codex uses only `token_type=\"total\"`; cached and reasoning tokens are subsets. ZCode jobs count completed runs, including continuations, by completion time. Reported tokens cover only runs that return a complete native token total; missing usage is unknown. Offload share is the observed ZCode token fraction, not monetary savings or a causal comparison. Check reporting coverage before comparing days."
+        "content": "Each bar ends at 00:00 UTC and covers the preceding calendar day. The default range excludes the current partial day; keep UTC midnight boundaries when changing the range. Claude includes input, output, cache creation and cache read tokens. Codex uses only `token_type=\"total\"`; cached and reasoning tokens are subsets. Sandbox jobs count completed runs, including continuations, by completion time. Reported tokens cover only runs that return a complete native token total; missing usage is unknown. Offload share is the observed sandbox token fraction, not monetary savings or a causal comparison. Check reporting coverage before comparing days."
       }
     },
     {
@@ -125,7 +125,7 @@
     {
       "id": 3,
       "type": "timeseries",
-      "title": "Daily ZCode jobs",
+      "title": "Daily sandbox jobs",
       "description": "Completed dispatcher runs by outcome. Continuations each count once; a run is attributed to its UTC completion day.",
       "datasource": {
         "type": "prometheus",
@@ -146,7 +146,7 @@
             "uid": "victoriametrics"
           },
           "editorMode": "code",
-          "expr": "sum by (outcome) (max_over_time(agent_dispatch_runs{tool=\"zcode\"}[1d] offset 1ms))",
+          "expr": "sum by (outcome) (max_over_time(agent_dispatch_runs{tool=~\"(zcode|qwen-code|opencode|opencode-qwen|qwen-code-qwencloud|opencode-qwencloud|opencode-go|qwen-code-local|opencode-local)\"}[1d] offset 1ms))",
           "legendFormat": "{{outcome}}",
           "range": true,
           "instant": false,
@@ -186,8 +186,8 @@
     {
       "id": 4,
       "type": "timeseries",
-      "title": "Daily reported ZCode tokens",
-      "description": "Sum of complete native token totals reported by ZCode. This is a partial total when coverage is below 100%; no reported totals produces No data, not zero.",
+      "title": "Daily reported sandbox tokens",
+      "description": "Sum of complete native token totals reported by sandbox runs. This is a partial total when coverage is below 100%; no reported totals produces No data, not zero.",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"
@@ -207,8 +207,8 @@
             "uid": "victoriametrics"
           },
           "editorMode": "code",
-          "expr": "sum(max_over_time(agent_dispatch_tokens{tool=\"zcode\",token_type=\"total\"}[1d] offset 1ms))",
-          "legendFormat": "Reported ZCode tokens",
+          "expr": "sum(max_over_time(agent_dispatch_tokens{tool=~\"(zcode|qwen-code|opencode|opencode-qwen|qwen-code-qwencloud|opencode-qwencloud|opencode-go|qwen-code-local|opencode-local)\",token_type=\"total\"}[1d] offset 1ms))",
+          "legendFormat": "Reported sandbox tokens",
           "range": true,
           "instant": false,
           "interval": "1d",
@@ -244,7 +244,7 @@
       "id": 5,
       "type": "timeseries",
       "title": "Daily observed offload share",
-      "description": "Reported ZCode tokens / (Claude + Codex + reported ZCode tokens). A workload share, not a cost or savings estimate. Unreported ZCode usage is excluded; coverage below 100% understates ZCode's contribution. Missing agent telemetry or no reported ZCode usage leaves the share unknown.",
+      "description": "Reported sandbox tokens / (Claude + Codex + reported sandbox tokens). A workload share, not a cost or savings estimate. Unreported sandbox usage is excluded; coverage below 100% understates the sandbox contribution. Missing agent telemetry or no reported sandbox usage leaves the share unknown.",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"
@@ -264,8 +264,8 @@
             "uid": "victoriametrics"
           },
           "editorMode": "code",
-          "expr": "sum(max_over_time(agent_dispatch_tokens{tool=\"zcode\",token_type=\"total\"}[1d] offset 1ms)) / (sum(increase(claude_code_token_usage_total[1d])) + sum(increase(codex_turn_token_usage_sum{token_type=\"total\"}[1d])) + sum(max_over_time(agent_dispatch_tokens{tool=\"zcode\",token_type=\"total\"}[1d] offset 1ms)))",
-          "legendFormat": "Reported ZCode share",
+          "expr": "sum(max_over_time(agent_dispatch_tokens{tool=~\"(zcode|qwen-code|opencode|opencode-qwen|qwen-code-qwencloud|opencode-qwencloud|opencode-go|qwen-code-local|opencode-local)\",token_type=\"total\"}[1d] offset 1ms)) / (sum(increase(claude_code_token_usage_total[1d])) + sum(increase(codex_turn_token_usage_sum{token_type=\"total\"}[1d])) + sum(max_over_time(agent_dispatch_tokens{tool=~\"(zcode|qwen-code|opencode|opencode-qwen|qwen-code-qwencloud|opencode-qwencloud|opencode-go|qwen-code-local|opencode-local)\",token_type=\"total\"}[1d] offset 1ms)))",
+          "legendFormat": "Reported sandbox share",
           "range": true,
           "instant": false,
           "interval": "1d",
@@ -300,8 +300,8 @@
     {
       "id": 6,
       "type": "timeseries",
-      "title": "Daily ZCode token reporting coverage",
-      "description": "Runs with a complete native total / all completed ZCode runs. Zero is shown only when runs exist but none report tokens. No completed runs produces No data.",
+      "title": "Daily sandbox token reporting coverage",
+      "description": "Runs with a complete native total / all completed sandbox runs. Zero is shown only when runs exist but none report tokens. No completed runs produces No data.",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"
@@ -321,7 +321,7 @@
             "uid": "victoriametrics"
           },
           "editorMode": "code",
-          "expr": "(count(max_over_time(agent_dispatch_tokens{tool=\"zcode\",token_type=\"total\"}[1d] offset 1ms)) or on() (0 * sum(max_over_time(agent_dispatch_runs{tool=\"zcode\"}[1d] offset 1ms)))) / sum(max_over_time(agent_dispatch_runs{tool=\"zcode\"}[1d] offset 1ms))",
+          "expr": "(count(max_over_time(agent_dispatch_tokens{tool=~\"(zcode|qwen-code|opencode|opencode-qwen|qwen-code-qwencloud|opencode-qwencloud|opencode-go|qwen-code-local|opencode-local)\",token_type=\"total\"}[1d] offset 1ms)) or on() (0 * sum(max_over_time(agent_dispatch_runs{tool=~\"(zcode|qwen-code|opencode|opencode-qwen|qwen-code-qwencloud|opencode-qwencloud|opencode-go|qwen-code-local|opencode-local)\"}[1d] offset 1ms)))) / sum(max_over_time(agent_dispatch_runs{tool=~\"(zcode|qwen-code|opencode|opencode-qwen|qwen-code-qwencloud|opencode-qwencloud|opencode-go|qwen-code-local|opencode-local)\"}[1d] offset 1ms))",
           "legendFormat": "Runs reporting tokens",
           "range": true,
           "instant": false,
@@ -357,7 +357,7 @@
     {
       "id": 7,
       "type": "timeseries",
-      "title": "Daily ZCode jobs by repository",
+      "title": "Daily sandbox jobs by repository",
       "description": "Completed dispatcher runs per repository and outcome. Job and run identify individual events; the dashboard groups them for daily reporting.",
       "datasource": {
         "type": "prometheus",
@@ -378,7 +378,7 @@
             "uid": "victoriametrics"
           },
           "editorMode": "code",
-          "expr": "sum by (repo, outcome) (max_over_time(agent_dispatch_runs{tool=\"zcode\"}[1d] offset 1ms))",
+          "expr": "sum by (repo, outcome) (max_over_time(agent_dispatch_runs{tool=~\"(zcode|qwen-code|opencode|opencode-qwen|qwen-code-qwencloud|opencode-qwencloud|opencode-go|qwen-code-local|opencode-local)\"}[1d] offset 1ms))",
           "legendFormat": "{{repo}} / {{outcome}}",
           "range": true,
           "instant": false,
@@ -418,7 +418,7 @@
     {
       "id": 8,
       "type": "timeseries",
-      "title": "Daily ZCode run duration",
+      "title": "Daily sandbox run duration",
       "description": "Mean elapsed seconds per completed run by outcome; each continuation is a separate run.",
       "datasource": {
         "type": "prometheus",
@@ -439,7 +439,7 @@
             "uid": "victoriametrics"
           },
           "editorMode": "code",
-          "expr": "sum by (outcome) (max_over_time(agent_dispatch_duration_seconds{tool=\"zcode\"}[1d] offset 1ms)) / sum by (outcome) (max_over_time(agent_dispatch_runs{tool=\"zcode\"}[1d] offset 1ms))",
+          "expr": "sum by (outcome) (max_over_time(agent_dispatch_duration_seconds{tool=~\"(zcode|qwen-code|opencode|opencode-qwen|qwen-code-qwencloud|opencode-qwencloud|opencode-go|qwen-code-local|opencode-local)\"}[1d] offset 1ms)) / sum by (outcome) (max_over_time(agent_dispatch_runs{tool=~\"(zcode|qwen-code|opencode|opencode-qwen|qwen-code-qwencloud|opencode-qwencloud|opencode-go|qwen-code-local|opencode-local)\"}[1d] offset 1ms))",
           "legendFormat": "{{outcome}}",
           "range": true,
           "instant": false,
@@ -476,7 +476,7 @@
       "id": 9,
       "type": "stat",
       "title": "Pre-offload snapshot: 2026-10-03 UTC (partial day)",
-      "description": "Frozen snapshot: 2026-10-03 00:00:00 through 20:06:04 UTC (72,364 seconds; 20h 06m 04s). Captured with sum(increase(claude_code_token_usage_total[72364s])) and sum(increase(codex_turn_token_usage_sum{token_type=\"total\"}[72364s])) evaluated at time=1791057964. Claude telemetry covered the laptop only; Codex includes some unattributed series. No ZCode series were observed at capture. This is an observed partial-day baseline, not a full-day or both-device total; compare only matching duration and telemetry coverage.",
+      "description": "Frozen snapshot: 2026-10-03 00:00:00 through 20:06:04 UTC (72,364 seconds; 20h 06m 04s). Captured with sum(increase(claude_code_token_usage_total[72364s])) and sum(increase(codex_turn_token_usage_sum{token_type=\"total\"}[72364s])) evaluated at time=1791057964. Claude telemetry covered the laptop only; Codex includes some unattributed series. No ZCode (now sandbox) series were observed at capture. This is an observed partial-day baseline, not a full-day or both-device total; compare only matching duration and telemetry coverage.",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"
