@@ -117,4 +117,4 @@ groups:
           __dashboardUid__: telemetry-health
           __panelId__: "1"
           summary: >-
-            Container {{ $labels.name }} on {{ $labels.instance }} has not been seen for more than ten minutes.
+            Container {{ $labels.name }} on {{ $labels.instance }} stopped reporting within the last ten minutes.
