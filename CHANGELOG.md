@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.60.1](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.60.0...v1.60.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* **alerting:** watch only compose service containers in container health rules ([#248](https://github.com/jpe-siem-observability/grafana-dashboards/issues/248)) ([2ad2e63](https://github.com/jpe-siem-observability/grafana-dashboards/commit/2ad2e63a222865c60844dc50e9755e3ca76752b1))
+
 ## [1.60.0](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.59.1...v1.60.0) (2026-12-19)
 
 
