@@ -146,7 +146,7 @@
             "uid": "victoriametrics"
           },
           "editorMode": "code",
-          "expr": "sum by (outcome) (max_over_time(agent_dispatch_runs{tool=~\"(zcode|qwen-code|opencode|opencode-qwen|qwen-code-qwencloud|opencode-qwencloud|qwen-code-local|opencode-local|cursor-agent)\"}[1d] offset 1ms))",
+          "expr": "sum by (outcome) (max_over_time(agent_dispatch_runs{tool=~\"(codex|agy|cursor|cursor-agent|opencode-go|qwen-code-qwencloud|opencode-qwencloud|qwen-code-local|opencode-local)\"}[1d] offset 1ms))",
           "legendFormat": "{{outcome}}",
           "range": true,
           "instant": false,
@@ -207,7 +207,7 @@
             "uid": "victoriametrics"
           },
           "editorMode": "code",
-          "expr": "sum(max_over_time(agent_dispatch_tokens{tool=~\"(zcode|qwen-code|opencode|opencode-qwen|qwen-code-qwencloud|opencode-qwencloud|qwen-code-local|opencode-local|cursor-agent)\",token_type=\"total\"}[1d] offset 1ms))",
+          "expr": "sum(max_over_time(agent_dispatch_tokens{tool=~\"(codex|agy|cursor|cursor-agent|opencode-go|qwen-code-qwencloud|opencode-qwencloud|qwen-code-local|opencode-local)\",token_type=\"total\"}[1d] offset 1ms))",
           "legendFormat": "Reported sandbox tokens",
           "range": true,
           "instant": false,
@@ -264,7 +264,7 @@
             "uid": "victoriametrics"
           },
           "editorMode": "code",
-          "expr": "sum(max_over_time(agent_dispatch_tokens{tool=~\"(zcode|qwen-code|opencode|opencode-qwen|qwen-code-qwencloud|opencode-qwencloud|qwen-code-local|opencode-local|cursor-agent)\",token_type=\"total\"}[1d] offset 1ms)) / (sum(increase(claude_code_token_usage_total[1d])) + sum(increase(codex_turn_token_usage_sum{token_type=\"total\"}[1d])) + sum(max_over_time(agent_dispatch_tokens{tool=~\"(zcode|qwen-code|opencode|opencode-qwen|qwen-code-qwencloud|opencode-qwencloud|qwen-code-local|opencode-local|cursor-agent)\",token_type=\"total\"}[1d] offset 1ms)))",
+          "expr": "sum(max_over_time(agent_dispatch_tokens{tool=~\"(codex|agy|cursor|cursor-agent|opencode-go|qwen-code-qwencloud|opencode-qwencloud|qwen-code-local|opencode-local)\",token_type=\"total\"}[1d] offset 1ms)) / (sum(increase(claude_code_token_usage_total[1d])) + sum(increase(codex_turn_token_usage_sum{token_type=\"total\"}[1d])) + sum(max_over_time(agent_dispatch_tokens{tool=~\"(codex|agy|cursor|cursor-agent|opencode-go|qwen-code-qwencloud|opencode-qwencloud|qwen-code-local|opencode-local)\",token_type=\"total\"}[1d] offset 1ms)))",
           "legendFormat": "Reported sandbox share",
           "range": true,
           "instant": false,
@@ -321,7 +321,7 @@
             "uid": "victoriametrics"
           },
           "editorMode": "code",
-          "expr": "(count(max_over_time(agent_dispatch_tokens{tool=~\"(zcode|qwen-code|opencode|opencode-qwen|qwen-code-qwencloud|opencode-qwencloud|qwen-code-local|opencode-local|cursor-agent)\",token_type=\"total\"}[1d] offset 1ms)) or on() (0 * sum(max_over_time(agent_dispatch_runs{tool=~\"(zcode|qwen-code|opencode|opencode-qwen|qwen-code-qwencloud|opencode-qwencloud|qwen-code-local|opencode-local|cursor-agent)\"}[1d] offset 1ms)))) / sum(max_over_time(agent_dispatch_runs{tool=~\"(zcode|qwen-code|opencode|opencode-qwen|qwen-code-qwencloud|opencode-qwencloud|qwen-code-local|opencode-local|cursor-agent)\"}[1d] offset 1ms))",
+          "expr": "(count(max_over_time(agent_dispatch_tokens{tool=~\"(codex|agy|cursor|cursor-agent|opencode-go|qwen-code-qwencloud|opencode-qwencloud|qwen-code-local|opencode-local)\",token_type=\"total\"}[1d] offset 1ms)) or on() (0 * sum(max_over_time(agent_dispatch_runs{tool=~\"(codex|agy|cursor|cursor-agent|opencode-go|qwen-code-qwencloud|opencode-qwencloud|qwen-code-local|opencode-local)\"}[1d] offset 1ms)))) / sum(max_over_time(agent_dispatch_runs{tool=~\"(codex|agy|cursor|cursor-agent|opencode-go|qwen-code-qwencloud|opencode-qwencloud|qwen-code-local|opencode-local)\"}[1d] offset 1ms))",
           "legendFormat": "Runs reporting tokens",
           "range": true,
           "instant": false,
@@ -378,7 +378,7 @@
             "uid": "victoriametrics"
           },
           "editorMode": "code",
-          "expr": "sum by (repo, outcome) (max_over_time(agent_dispatch_runs{tool=~\"(zcode|qwen-code|opencode|opencode-qwen|qwen-code-qwencloud|opencode-qwencloud|qwen-code-local|opencode-local|cursor-agent)\"}[1d] offset 1ms))",
+          "expr": "sum by (repo, outcome) (max_over_time(agent_dispatch_runs{tool=~\"(codex|agy|cursor|cursor-agent|opencode-go|qwen-code-qwencloud|opencode-qwencloud|qwen-code-local|opencode-local)\"}[1d] offset 1ms))",
           "legendFormat": "{{repo}} / {{outcome}}",
           "range": true,
           "instant": false,
@@ -439,7 +439,7 @@
             "uid": "victoriametrics"
           },
           "editorMode": "code",
-          "expr": "sum by (outcome) (max_over_time(agent_dispatch_duration_seconds{tool=~\"(zcode|qwen-code|opencode|opencode-qwen|qwen-code-qwencloud|opencode-qwencloud|qwen-code-local|opencode-local|cursor-agent)\"}[1d] offset 1ms)) / sum by (outcome) (max_over_time(agent_dispatch_runs{tool=~\"(zcode|qwen-code|opencode|opencode-qwen|qwen-code-qwencloud|opencode-qwencloud|qwen-code-local|opencode-local|cursor-agent)\"}[1d] offset 1ms))",
+          "expr": "sum by (outcome) (max_over_time(agent_dispatch_duration_seconds{tool=~\"(codex|agy|cursor|cursor-agent|opencode-go|qwen-code-qwencloud|opencode-qwencloud|qwen-code-local|opencode-local)\"}[1d] offset 1ms)) / sum by (outcome) (max_over_time(agent_dispatch_runs{tool=~\"(codex|agy|cursor|cursor-agent|opencode-go|qwen-code-qwencloud|opencode-qwencloud|qwen-code-local|opencode-local)\"}[1d] offset 1ms))",
           "legendFormat": "{{outcome}}",
           "range": true,
           "instant": false,
@@ -796,6 +796,119 @@
           "sort": "none"
         }
       }
+    },
+    {
+      "id": 15,
+      "type": "row",
+      "title": "Agent launches",
+      "collapsed": true,
+      "gridPos": {
+        "x": 0,
+        "y": 54,
+        "w": 24,
+        "h": 1
+      },
+      "panels": [
+        {
+          "id": 16,
+          "type": "timeseries",
+          "title": "Launches by executor and outcome",
+          "description": "Launch counts over the rate window at each timestamp.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 55,
+            "w": 12,
+            "h": 8
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "victoriametrics"
+              },
+              "editorMode": "code",
+              "expr": "sum by (executor, outcome) (increase(agent_launch_events[$__rate_interval]))",
+              "legendFormat": "{{executor}} / {{outcome}}",
+              "range": true,
+              "instant": false,
+              "refId": "A"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "min": 0,
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          }
+        },
+        {
+          "id": 17,
+          "type": "table",
+          "title": "Other launch outcomes by executor",
+          "description": "Launches with outcomes other than ok or started over the dashboard range.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "gridPos": {
+            "x": 12,
+            "y": 55,
+            "w": 12,
+            "h": 8
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "victoriametrics"
+              },
+              "editorMode": "code",
+              "expr": "sum by (executor, outcome) (increase(agent_launch_events{outcome!~\"^(ok|started)$\"}[$__range]))",
+              "format": "table",
+              "legendFormat": "{{executor}} / {{outcome}}",
+              "range": false,
+              "instant": true,
+              "refId": "A"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "min": 0,
+              "unit": "short",
+              "decimals": 0,
+              "custom": {
+                "align": "auto",
+                "cellOptions": {
+                  "type": "auto"
+                }
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "showHeader": true,
+            "cellHeight": "md",
+            "footer": {
+              "show": false
+            }
+          }
+        }
+      ]
     }
   ]
 }
