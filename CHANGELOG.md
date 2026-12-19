@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.58.0](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.57.0...v1.58.0) (2026-12-19)
+
+
+### Features
+
+* **alerting:** add generic container health alerts ([#240](https://github.com/jpe-siem-observability/grafana-dashboards/issues/240)) ([a020b15](https://github.com/jpe-siem-observability/grafana-dashboards/commit/a020b153169b5e3c7306a0a5a33704be822adebe))
+
 ## [1.57.0](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.56.0...v1.57.0) (2026-12-14)
 
 
