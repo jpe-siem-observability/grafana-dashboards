@@ -36,6 +36,7 @@ def test_rules_use_only_the_requested_cadvisor_metrics_and_durations():
 
     for uid, (expected_expr, expected_for, evaluator, params) in RULES.items():
         rule = rules[uid]
+        assert rule["condition"] == "B"
         query = rule["data"][0]
         assert query["refId"] == "A"
         assert query["datasourceUid"] == "victoriametrics"
