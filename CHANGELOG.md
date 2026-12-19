@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.60.0](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.59.1...v1.60.0) (2026-12-19)
+
+
+### Features
+
+* **ai-token-offload:** add an agent launches row and current executor ids ([#246](https://github.com/jpe-siem-observability/grafana-dashboards/issues/246)) ([ef376fe](https://github.com/jpe-siem-observability/grafana-dashboards/commit/ef376febdb92b68c5af373bf3ab379007bdcf32b))
+
 ## [1.59.1](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.59.0...v1.59.1) (2026-12-19)
 
 
