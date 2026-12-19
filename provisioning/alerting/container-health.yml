@@ -6,6 +6,7 @@ groups:
     name: container-health
     folder: Alerting
     interval: 1m
+    # Compose labels exclude one-off containers; one-off containers are not services.
     rules:
       - uid: container-restart-loop
         title: Container restart loop
@@ -18,7 +19,7 @@ groups:
             datasourceUid: victoriametrics
             model:
               editorMode: code
-              expr: 'changes(container_start_time_seconds{name!=""}[15m]) > 3'
+              expr: 'changes(container_start_time_seconds{name!="", container_label_com_docker_compose_project!=""}[15m]) > 3'
               instant: true
               range: false
               refId: A
@@ -54,7 +55,7 @@ groups:
             datasourceUid: victoriametrics
             model:
               editorMode: code
-              expr: 'container_health_state{name!=""} == 0'
+              expr: 'container_health_state{name!="", container_label_com_docker_compose_project!=""} == 0'
               instant: true
               range: false
               refId: A
@@ -91,9 +92,9 @@ groups:
             model:
               editorMode: code
               expr: >-
-                max by (instance, name) (container_last_seen{name!=""} offset 10m)
+                max by (instance, name) (container_last_seen{name!="", container_label_com_docker_compose_project!=""} offset 10m)
                 unless on (instance, name)
-                max by (instance, name) (container_last_seen{name!=""})
+                max by (instance, name) (container_last_seen{name!="", container_label_com_docker_compose_project!=""})
               instant: true
               range: false
               refId: A
@@ -112,7 +113,7 @@ groups:
         noDataState: OK
         execErrState: Error
         labels:
-          severity: critical
+          severity: warning
         annotations:
           __dashboardUid__: telemetry-health
           __panelId__: "1"

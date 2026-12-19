@@ -5,25 +5,30 @@ from conftest import dashboard_uids, load_provisioning
 
 RULES = {
     "container-restart-loop": (
-        'changes(container_start_time_seconds{name!=""}[15m]) > 3',
+        'changes(container_start_time_seconds{name!="", container_label_com_docker_compose_project!=""}[15m]) > 3',
         "0m",
         "gt",
         [0.0],
     ),
     "container-unhealthy": (
-        'container_health_state{name!=""} == 0',
+        'container_health_state{name!="", container_label_com_docker_compose_project!=""} == 0',
         "5m",
         "lt",
         [1.0],
     ),
     "container-disappeared": (
-        'max by (instance, name) (container_last_seen{name!=""} offset 10m) '
+        'max by (instance, name) (container_last_seen{name!="", container_label_com_docker_compose_project!=""} offset 10m) '
         'unless on (instance, name) '
-        'max by (instance, name) (container_last_seen{name!=""})',
+        'max by (instance, name) (container_last_seen{name!="", container_label_com_docker_compose_project!=""})',
         "1m",
         "gt",
         [0.0],
     ),
+}
+SEVERITIES = {
+    "container-restart-loop": "critical",
+    "container-unhealthy": "critical",
+    "container-disappeared": "warning",
 }
 
 
@@ -42,7 +47,7 @@ def test_rules_use_only_the_requested_cadvisor_metrics_and_durations():
         assert query["datasourceUid"] == "victoriametrics"
         assert " ".join(query["model"]["expr"].split()) == expected_expr
         assert rule["for"] == expected_for
-        assert rule["labels"] == {"severity": "critical"}
+        assert rule["labels"] == {"severity": SEVERITIES[uid]}
 
         threshold = rule["data"][1]
         assert threshold["refId"] == "B"
@@ -55,7 +60,23 @@ def test_rules_use_only_the_requested_cadvisor_metrics_and_durations():
         }
 
 
-def test_rules_route_to_critical_slack_and_have_one_bounded_dashboard_link():
+def test_disappeared_rule_scopes_both_sides_to_compose_services_and_keeps_ten_minute_window():
+    provisioning = load_provisioning("container-health.yml")
+    rules = {rule["uid"]: rule for rule in provisioning["groups"][0]["rules"]}
+    expr = rules["container-disappeared"]["data"][0]["model"]["expr"]
+
+    assert expr.count('container_label_com_docker_compose_project!=""') == 2
+    assert "offset 10m" in expr
+
+
+def test_disappeared_rule_uses_warning_severity():
+    provisioning = load_provisioning("container-health.yml")
+    rules = {rule["uid"]: rule for rule in provisioning["groups"][0]["rules"]}
+
+    assert rules["container-disappeared"]["labels"] == {"severity": "warning"}
+
+
+def test_rules_have_one_bounded_dashboard_link():
     provisioning = load_provisioning("container-health.yml")
     rules = provisioning["groups"][0]["rules"]
     provisioned_dashboard_uids = dashboard_uids()
