@@ -146,7 +146,7 @@
             "uid": "victoriametrics"
           },
           "editorMode": "code",
-          "expr": "sum by (outcome) (max_over_time(agent_dispatch_runs{tool=~\"(zcode|qwen-code|opencode|opencode-qwen|qwen-code-qwencloud|opencode-qwencloud|opencode-go|qwen-code-local|opencode-local)\"}[1d] offset 1ms))",
+          "expr": "sum by (outcome) (max_over_time(agent_dispatch_runs{tool=~\"(zcode|qwen-code|opencode|opencode-qwen|qwen-code-qwencloud|opencode-qwencloud|qwen-code-local|opencode-local|cursor-agent)\"}[1d] offset 1ms))",
           "legendFormat": "{{outcome}}",
           "range": true,
           "instant": false,
@@ -207,7 +207,7 @@
             "uid": "victoriametrics"
           },
           "editorMode": "code",
-          "expr": "sum(max_over_time(agent_dispatch_tokens{tool=~\"(zcode|qwen-code|opencode|opencode-qwen|qwen-code-qwencloud|opencode-qwencloud|opencode-go|qwen-code-local|opencode-local)\",token_type=\"total\"}[1d] offset 1ms))",
+          "expr": "sum(max_over_time(agent_dispatch_tokens{tool=~\"(zcode|qwen-code|opencode|opencode-qwen|qwen-code-qwencloud|opencode-qwencloud|qwen-code-local|opencode-local|cursor-agent)\",token_type=\"total\"}[1d] offset 1ms))",
           "legendFormat": "Reported sandbox tokens",
           "range": true,
           "instant": false,
@@ -264,7 +264,7 @@
             "uid": "victoriametrics"
           },
           "editorMode": "code",
-          "expr": "sum(max_over_time(agent_dispatch_tokens{tool=~\"(zcode|qwen-code|opencode|opencode-qwen|qwen-code-qwencloud|opencode-qwencloud|opencode-go|qwen-code-local|opencode-local)\",token_type=\"total\"}[1d] offset 1ms)) / (sum(increase(claude_code_token_usage_total[1d])) + sum(increase(codex_turn_token_usage_sum{token_type=\"total\"}[1d])) + sum(max_over_time(agent_dispatch_tokens{tool=~\"(zcode|qwen-code|opencode|opencode-qwen|qwen-code-qwencloud|opencode-qwencloud|opencode-go|qwen-code-local|opencode-local)\",token_type=\"total\"}[1d] offset 1ms)))",
+          "expr": "sum(max_over_time(agent_dispatch_tokens{tool=~\"(zcode|qwen-code|opencode|opencode-qwen|qwen-code-qwencloud|opencode-qwencloud|qwen-code-local|opencode-local|cursor-agent)\",token_type=\"total\"}[1d] offset 1ms)) / (sum(increase(claude_code_token_usage_total[1d])) + sum(increase(codex_turn_token_usage_sum{token_type=\"total\"}[1d])) + sum(max_over_time(agent_dispatch_tokens{tool=~\"(zcode|qwen-code|opencode|opencode-qwen|qwen-code-qwencloud|opencode-qwencloud|qwen-code-local|opencode-local|cursor-agent)\",token_type=\"total\"}[1d] offset 1ms)))",
           "legendFormat": "Reported sandbox share",
           "range": true,
           "instant": false,
@@ -321,7 +321,7 @@
             "uid": "victoriametrics"
           },
           "editorMode": "code",
-          "expr": "(count(max_over_time(agent_dispatch_tokens{tool=~\"(zcode|qwen-code|opencode|opencode-qwen|qwen-code-qwencloud|opencode-qwencloud|opencode-go|qwen-code-local|opencode-local)\",token_type=\"total\"}[1d] offset 1ms)) or on() (0 * sum(max_over_time(agent_dispatch_runs{tool=~\"(zcode|qwen-code|opencode|opencode-qwen|qwen-code-qwencloud|opencode-qwencloud|opencode-go|qwen-code-local|opencode-local)\"}[1d] offset 1ms)))) / sum(max_over_time(agent_dispatch_runs{tool=~\"(zcode|qwen-code|opencode|opencode-qwen|qwen-code-qwencloud|opencode-qwencloud|opencode-go|qwen-code-local|opencode-local)\"}[1d] offset 1ms))",
+          "expr": "(count(max_over_time(agent_dispatch_tokens{tool=~\"(zcode|qwen-code|opencode|opencode-qwen|qwen-code-qwencloud|opencode-qwencloud|qwen-code-local|opencode-local|cursor-agent)\",token_type=\"total\"}[1d] offset 1ms)) or on() (0 * sum(max_over_time(agent_dispatch_runs{tool=~\"(zcode|qwen-code|opencode|opencode-qwen|qwen-code-qwencloud|opencode-qwencloud|qwen-code-local|opencode-local|cursor-agent)\"}[1d] offset 1ms)))) / sum(max_over_time(agent_dispatch_runs{tool=~\"(zcode|qwen-code|opencode|opencode-qwen|qwen-code-qwencloud|opencode-qwencloud|qwen-code-local|opencode-local|cursor-agent)\"}[1d] offset 1ms))",
           "legendFormat": "Runs reporting tokens",
           "range": true,
           "instant": false,
@@ -378,7 +378,7 @@
             "uid": "victoriametrics"
           },
           "editorMode": "code",
-          "expr": "sum by (repo, outcome) (max_over_time(agent_dispatch_runs{tool=~\"(zcode|qwen-code|opencode|opencode-qwen|qwen-code-qwencloud|opencode-qwencloud|opencode-go|qwen-code-local|opencode-local)\"}[1d] offset 1ms))",
+          "expr": "sum by (repo, outcome) (max_over_time(agent_dispatch_runs{tool=~\"(zcode|qwen-code|opencode|opencode-qwen|qwen-code-qwencloud|opencode-qwencloud|qwen-code-local|opencode-local|cursor-agent)\"}[1d] offset 1ms))",
           "legendFormat": "{{repo}} / {{outcome}}",
           "range": true,
           "instant": false,
@@ -439,7 +439,7 @@
             "uid": "victoriametrics"
           },
           "editorMode": "code",
-          "expr": "sum by (outcome) (max_over_time(agent_dispatch_duration_seconds{tool=~\"(zcode|qwen-code|opencode|opencode-qwen|qwen-code-qwencloud|opencode-qwencloud|opencode-go|qwen-code-local|opencode-local)\"}[1d] offset 1ms)) / sum by (outcome) (max_over_time(agent_dispatch_runs{tool=~\"(zcode|qwen-code|opencode|opencode-qwen|qwen-code-qwencloud|opencode-qwencloud|opencode-go|qwen-code-local|opencode-local)\"}[1d] offset 1ms))",
+          "expr": "sum by (outcome) (max_over_time(agent_dispatch_duration_seconds{tool=~\"(zcode|qwen-code|opencode|opencode-qwen|qwen-code-qwencloud|opencode-qwencloud|qwen-code-local|opencode-local|cursor-agent)\"}[1d] offset 1ms)) / sum by (outcome) (max_over_time(agent_dispatch_runs{tool=~\"(zcode|qwen-code|opencode|opencode-qwen|qwen-code-qwencloud|opencode-qwencloud|qwen-code-local|opencode-local|cursor-agent)\"}[1d] offset 1ms))",
           "legendFormat": "{{outcome}}",
           "range": true,
           "instant": false,
