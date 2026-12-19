@@ -1,0 +1,120 @@
+# Generic cAdvisor container health alerts (unified alerting).
+# ansible-proxmox-apps copies this file into /var/lib/grafana/provisioning/alerting.
+apiVersion: 1
+groups:
+  - orgId: 1
+    name: container-health
+    folder: Alerting
+    interval: 1m
+    rules:
+      - uid: container-restart-loop
+        title: Container restart loop
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 900
+              to: 0
+            datasourceUid: victoriametrics
+            model:
+              editorMode: code
+              expr: 'changes(container_start_time_seconds{name!=""}[15m]) > 3'
+              instant: true
+              range: false
+              refId: A
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: gt
+                    params:
+                      - 0
+              refId: B
+        for: 0m
+        noDataState: OK
+        execErrState: Error
+        labels:
+          severity: critical
+        annotations:
+          __dashboardUid__: telemetry-health
+          __panelId__: "1"
+          summary: >-
+            Container {{ $labels.name }} on {{ $labels.instance }} restarted more than three times in 15 minutes.
+      - uid: container-unhealthy
+        title: Container unhealthy
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: victoriametrics
+            model:
+              editorMode: code
+              expr: 'container_health_state{name!=""} == 0'
+              instant: true
+              range: false
+              refId: A
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: lt
+                    params:
+                      - 1
+              refId: B
+        for: 5m
+        noDataState: OK
+        execErrState: Error
+        labels:
+          severity: critical
+        annotations:
+          __dashboardUid__: telemetry-health
+          __panelId__: "1"
+          summary: >-
+            Container {{ $labels.name }} on {{ $labels.instance }} has remained starting or unhealthy for five minutes.
+      - uid: container-disappeared
+        title: Container disappeared
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 900
+              to: 0
+            datasourceUid: victoriametrics
+            model:
+              editorMode: code
+              expr: >-
+                max by (instance, name) (container_last_seen{name!=""} offset 10m)
+                unless on (instance, name)
+                max by (instance, name) (container_last_seen{name!=""})
+              instant: true
+              range: false
+              refId: A
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: gt
+                    params:
+                      - 0
+              refId: B
+        for: 1m
+        noDataState: OK
+        execErrState: Error
+        labels:
+          severity: critical
+        annotations:
+          __dashboardUid__: telemetry-health
+          __panelId__: "1"
+          summary: >-
+            Container {{ $labels.name }} on {{ $labels.instance }} stopped reporting within the last ten minutes.
