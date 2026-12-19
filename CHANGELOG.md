@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.59.1](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.59.0...v1.59.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* **alerting:** open each notification template define without the trim marker ([#244](https://github.com/jpe-siem-observability/grafana-dashboards/issues/244)) ([0e89294](https://github.com/jpe-siem-observability/grafana-dashboards/commit/0e89294e7f2b27ebc7f10eaf1a05dbcd560dfb3f))
+
 ## [1.59.0](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.58.0...v1.59.0) (2026-12-19)
 
 
