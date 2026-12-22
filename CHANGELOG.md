@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.62.0](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.61.1...v1.62.0) (2026-12-22)
+
+
+### Features
+
+* **alerting:** page when the workstation starts no new programs ([#253](https://github.com/jpe-siem-observability/grafana-dashboards/issues/253)) ([3ba0f94](https://github.com/jpe-siem-observability/grafana-dashboards/commit/3ba0f94801f9f8c3fb39094ff88acda2ae84ff04))
+
 ## [1.61.1](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.61.0...v1.61.1) (2026-12-22)
 
 
