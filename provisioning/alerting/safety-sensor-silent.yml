@@ -1,0 +1,56 @@
+# Grafana file-provisioned alert rules (unified alerting).
+# ansible-proxmox-apps copies this file into /var/lib/grafana/provisioning/alerting.
+apiVersion: 1
+groups:
+  - orgId: 1
+    name: safety-sensor-silent
+    folder: Alerting
+    interval: 5m
+    rules:
+      - uid: safety-sensor-silent
+        title: A leak, radon or smoke sensor has been silent for 24 hours
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 86400
+              to: 0
+            datasourceUid: victoriametrics
+            model:
+              # Three ways to be silent: unavailable all day, last contact over a day ago,
+              # or no reading from Home Assistant at all.
+              expr: >-
+                (1 - max by (entity, friendly_name) (max_over_time(homeassistant_entity_available[24h]))) > 0
+                or (time() - max by (entity, friendly_name) (max_over_time(homeassistant_sensor_timestamp_seconds{entity=~"sensor[.].+_last_seen.*"}[24h]))) > 86400
+                or absent_over_time(homeassistant_entity_available[24h])
+              instant: true
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 0
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: gt
+                    params:
+                      - 0
+              refId: B
+        for: 0s
+        # The query returns only silent sensors, so no series means all of them report.
+        noDataState: OK
+        execErrState: Error
+        labels:
+          severity: warning
+          ntfy: "true"
+        annotations:
+          summary: >-
+            {{ if $labels.friendly_name }}{{ $labels.friendly_name }}{{ else }}Every safety sensor in Home Assistant{{ end }}
+            has reported nothing for 24 hours
+          description: >-
+            A leak, radon or smoke problem there would go unnoticed. Check the device's battery, power
+            and connection.
+          __dashboardUid__: telemetry-health
