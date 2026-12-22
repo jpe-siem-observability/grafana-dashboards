@@ -67,7 +67,9 @@ def test_notification_policy_grouping_and_intervals():
     root_policy = provisioning["policies"][0]
     routes = root_policy["routes"]
 
-    assert len(routes) == 2
+    assert [
+        (route["object_matchers"][0][2], route["repeat_interval"]) for route in routes
+    ] == [("30m", "30m"), ("24h", "24h"), ("critical", "4h")]
     critical_route = route_with_severity_matcher(routes, "critical")
 
     assert root_policy["receiver"] == "cribl-alerts"
