@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.64.0](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.63.0...v1.64.0) (2026-12-22)
+
+
+### Features
+
+* **alerting:** remind every 30 minutes while too many Claude sessions run ([#259](https://github.com/jpe-siem-observability/grafana-dashboards/issues/259)) ([baf8f98](https://github.com/jpe-siem-observability/grafana-dashboards/commit/baf8f9825ab3dc98191c161f559b8337e5affd18))
+
 ## [1.63.0](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.62.0...v1.63.0) (2026-12-22)
 
 
