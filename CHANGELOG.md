@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.61.1](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.61.0...v1.61.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* **alerting:** alert once a day on running requests below target ([#250](https://github.com/jpe-siem-observability/grafana-dashboards/issues/250)) ([a0c5cda](https://github.com/jpe-siem-observability/grafana-dashboards/commit/a0c5cdae5431657f41f98650e421aac49882f007))
+
 ## [1.61.0](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.60.1...v1.61.0) (2026-12-22)
 
 
