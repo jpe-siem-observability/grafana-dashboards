@@ -8,20 +8,24 @@ import pytest
 from conftest import ALERTING, dashboard_uids, load_provisioning
 
 
-UNDERUSE_RULE_UID = "accelerator-requests-running-low"
+UNDERUSE_RULE_UIDS = {
+    "accelerator-slot-underuse-gpu-primary",
+    "accelerator-slot-underuse-gpu-secondary",
+    "accelerator-slot-underuse-mac-primary",
+}
 RETIRED_UNDERUSE_RULE_UIDS = {
     "accelerator-underutilized",
     "accelerator-underutilized-gpu-primary",
     "accelerator-underutilized-gpu-secondary",
     "accelerator-underutilized-mac-primary",
-    "accelerator-slot-underuse-gpu-primary",
-    "accelerator-slot-underuse-gpu-secondary",
-    "accelerator-slot-underuse-mac-primary",
 }
 # Warning-only digest groups: no ntfy label, no notification_settings.
 DIGEST_TIER_GROUPS = {"accelerator-prompt-cache"}
 PROMPT_CACHE_RULE_UID = "accelerator-prompt-cache-low"
-WARNING_KPI_RULE_UIDS = {UNDERUSE_RULE_UID, "accelerator-token-kpi-missing", "accelerator-busy-kpi-missing"}
+WARNING_KPI_RULE_UIDS = UNDERUSE_RULE_UIDS | {
+    "accelerator-token-kpi-missing",
+    "accelerator-busy-kpi-missing",
+}
 MAIN_CRITICAL_ANNOTATIONS = {
     "router-429-rate-high": {
         "__dashboardUid__": "local-llm-kpi-trends",
@@ -115,28 +119,81 @@ def spend_rules():
     return indexed
 
 
-def test_underuse_rule_compares_running_requests_with_the_lane_target(rules):
-    rule = rules[UNDERUSE_RULE_UID]
+@pytest.mark.parametrize(
+    "uid,target",
+    [
+        ("accelerator-slot-underuse-gpu-primary", 4),
+        ("accelerator-slot-underuse-gpu-secondary", 2),
+        ("accelerator-slot-underuse-mac-primary", 1),
+    ],
+)
+def test_lane_underuse_window_threshold_and_delivery(rules, uid, target):
+    rule = rules[uid]
+    lane = uid.removeprefix("accelerator-slot-underuse-")
     query, threshold = rule["data"]
     assert query["model"]["expr"] == (
-        "avg_over_time(sum by (accelerator) (llm:requests_running)[4h:1m]) "
-        "/ on (accelerator) llm:requests_running_target"
+        f'avg_over_time(sum by (accelerator) (llm:requests_running{{accelerator="{lane}"}})[4h:1m])'
     )
     assert query["datasourceUid"] == "victoriametrics"
     assert query["relativeTimeRange"]["from"] == 14400
     assert threshold["model"]["conditions"][0]["evaluator"] == {
-        "type": "lt", "params": [1],
+        "type": "lt", "params": [target],
     }
     assert rule["for"] == "15m"
     assert rule["keepFiringFor"] == "24h"
     assert rule["noDataState"] == "OK"
     assert rule["labels"] == {"severity": "warning", "ntfy": "true"}
     assert "notification_settings" not in rule
+    assert "running requests" in rule["annotations"]["summary"]
+    assert "llm:requests_running" in rule["annotations"]["description"]
+    assert "token utilization" not in rule["annotations"]["summary"]
+    assert "running requests" in rule["title"]
+    assert "busy percent" not in rule["title"]
+
+
+def test_one_underuse_rule_per_serving_lane(rules):
+    underuse_rules = [
+        rule for rule in rules.values()
+        if rule["uid"].startswith("accelerator-slot-underuse-")
+    ]
+    lanes = {
+        re.search(r'accelerator="([^"]+)"', rule["data"][0]["model"]["expr"])[1]
+        for rule in underuse_rules
+    }
+    assert {rule["uid"] for rule in underuse_rules} == UNDERUSE_RULE_UIDS
+    assert len(underuse_rules) == 3
+    assert lanes == {"gpu-primary", "gpu-secondary", "mac-primary"}
+
+
+def test_underuse_rules_inherit_the_noncritical_notification_policy(rules):
+    for uid in UNDERUSE_RULE_UIDS:
+        rule = rules[uid]
+        assert rule["labels"]["severity"] == "warning"
+        assert "notification_settings" not in rule
+
+
+@pytest.mark.parametrize(
+    "uid,panel_id",
+    [
+        ("accelerator-slot-underuse-gpu-primary", "1"),
+        ("accelerator-slot-underuse-gpu-secondary", "2"),
+        ("accelerator-slot-underuse-mac-primary", "3"),
+    ],
+)
+def test_lane_underuse_links_its_scoreboard_panel(rules, uid, panel_id):
+    # The repeat floor lives in test_alert_routing_floors.py.
+    rule = rules[uid]
     dashboard_uid = rule["annotations"]["__dashboardUid__"]
     assert dashboard_uid in dashboard_uids()
-    assert rule["annotations"]["__panelId__"] in {
-        str(panel["id"]) for panel in load_dashboard(dashboard_uid)["panels"]
-    }
+    assert rule["annotations"]["__panelId__"] == panel_id
+    dashboard = load_dashboard(dashboard_uid)
+    panel = next(
+        panel for panel in dashboard["panels"] if str(panel["id"]) == panel_id
+    )
+    assert any(
+        target.get("expr") == rule["data"][0]["model"]["expr"]
+        for target in panel.get("targets", [])
+    )
 
 
 @pytest.mark.parametrize("uid", sorted(MAIN_CRITICAL_ANNOTATIONS))
@@ -157,9 +214,10 @@ def test_kpi_absence_rules_keep_dashboard_annotations_and_warning_policy(rules, 
     assert rule["annotations"] == WARNING_KPI_ANNOTATIONS[uid]
 
 
-def test_running_requests_is_the_only_underuse_rule():
-    """Below-threshold (lt) rules reading running-request metrics form one family, on llm:requests_running."""
-    underuse_uids = []
+def test_running_requests_is_the_only_underuse_family():
+    """Below-threshold (lt) rules on accelerator or running-request metrics form one family, reading llm:requests_running."""
+    families = set()
+    underuse_expressions = []
     for path in sorted(ALERTING.glob("*.yml")):
         for group in load_provisioning(path.name).get("groups", []):
             for rule in group.get("rules", []):
@@ -178,8 +236,14 @@ def test_running_requests_is_the_only_underuse_rule():
                     "accelerator:" in expression
                     or "llm:requests_running" in expression
                 ):
-                    underuse_uids.append(rule["uid"])
-    assert underuse_uids == [UNDERUSE_RULE_UID]
+                    families.add(group["name"])
+                    underuse_expressions.append(expression)
+    assert families == {"accelerator-token-underuse"}
+    assert len(underuse_expressions) == 3
+    for expression in underuse_expressions:
+        assert "llm:requests_running" in expression
+        assert "accelerator:token_utilization:ratio" not in expression
+        assert "accelerator:busy_percent" not in expression
 
 
 def test_retired_underuse_uid_is_deleted_from_the_grafana_database():
@@ -207,8 +271,15 @@ def test_delete_rules_never_name_a_provisioned_rule_uid():
     assert deleted.isdisjoint(provisioned)
 
 
-def test_busy_percent_stat_panels_cover_the_alert_lanes():
-    lanes = ["gpu-primary", "gpu-secondary", "mac-primary"]
+def test_busy_percent_stat_panels_cover_the_alert_lanes(rules):
+    lanes = [
+        re.search(r'accelerator="([^"]+)"', rules[uid]["data"][0]["model"]["expr"])[1]
+        for uid in [
+            "accelerator-slot-underuse-gpu-primary",
+            "accelerator-slot-underuse-gpu-secondary",
+            "accelerator-slot-underuse-mac-primary",
+        ]
+    ]
     panels = {}
     for panel in load_dashboard("gpu-hardware")["panels"]:
         for target in panel.get("targets", []):

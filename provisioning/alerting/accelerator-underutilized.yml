@@ -12,12 +12,6 @@ deleteRules:
     uid: accelerator-underutilized-gpu-secondary
   - orgId: 1
     uid: accelerator-underutilized-mac-primary
-  - orgId: 1
-    uid: accelerator-slot-underuse-gpu-primary
-  - orgId: 1
-    uid: accelerator-slot-underuse-gpu-secondary
-  - orgId: 1
-    uid: accelerator-slot-underuse-mac-primary
 groups:
   - orgId: 1
     name: accelerator-token-underuse
@@ -32,10 +26,11 @@ groups:
           labels: &critical-alert-labels
             severity: critical
             ntfy: "true"
-        uid: accelerator-requests-running-low
-        title: Serving lane average running requests below target over 4 hours
+        uid: accelerator-slot-underuse-gpu-primary
+        title: Serving lane gpu-primary average running requests below 4 over 4 hours
         data:
-          - refId: A
+          - &duty-query
+            refId: A
             relativeTimeRange:
               from: 14400
               to: 0
@@ -43,8 +38,85 @@ groups:
             model:
               # Source: jpe-siem-observability/prometheus-homelab-rules, rules/llm_serving_state.yml.
               expr: >-
-                avg_over_time(sum by (accelerator) (llm:requests_running)[4h:1m])
-                / on (accelerator) llm:requests_running_target
+                avg_over_time(sum by (accelerator) (llm:requests_running{accelerator="gpu-primary"})[4h:1m])
+              instant: true
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 0
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: lt
+                    params:
+                      - 4
+              refId: B
+        for: 15m
+        keepFiringFor: 24h
+        labels:
+          <<: *critical-alert-labels
+          severity: warning
+        annotations: &slot-duty-annotations
+          __dashboardUid__: local-llm-scoreboard
+          __panelId__: "1"
+          summary: >-
+            {{ $labels.accelerator }} average running requests over 4 hours are below target
+          description: >-
+            The 4-hour average of llm:requests_running on {{ $labels.accelerator }} is below that lane's target.
+      - <<: *critical-alert-defaults
+        uid: accelerator-slot-underuse-gpu-secondary
+        title: Serving lane gpu-secondary average running requests below 2 over 4 hours
+        for: 15m
+        keepFiringFor: 24h
+        labels:
+          <<: *critical-alert-labels
+          severity: warning
+        annotations:
+          <<: *slot-duty-annotations
+          __panelId__: "2"
+        noDataState: OK
+        data:
+          - <<: *duty-query
+            model:
+              expr: >-
+                avg_over_time(sum by (accelerator) (llm:requests_running{accelerator="gpu-secondary"})[4h:1m])
+              instant: true
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 0
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: lt
+                    params:
+                      - 2
+              refId: B
+      - <<: *critical-alert-defaults
+        uid: accelerator-slot-underuse-mac-primary
+        title: Serving lane mac-primary average running requests below 1 over 4 hours
+        for: 15m
+        keepFiringFor: 24h
+        labels:
+          <<: *critical-alert-labels
+          severity: warning
+        annotations:
+          <<: *slot-duty-annotations
+          __panelId__: "3"
+        noDataState: OK
+        data:
+          - <<: *duty-query
+            model:
+              expr: >-
+                avg_over_time(sum by (accelerator) (llm:requests_running{accelerator="mac-primary"})[4h:1m])
               instant: true
               refId: A
           - refId: B
@@ -61,19 +133,6 @@ groups:
                     params:
                       - 1
               refId: B
-        for: 15m
-        # One post per lane per day at most.
-        keepFiringFor: 24h
-        labels:
-          <<: *critical-alert-labels
-          severity: warning
-        annotations:
-          __dashboardUid__: local-llm-scoreboard
-          __panelId__: "10"
-          summary: >-
-            {{ $labels.accelerator }} average running requests over 4 hours are below target
-          description: >-
-            The 4-hour average of llm:requests_running on {{ $labels.accelerator }} is below llm:requests_running_target.
   - orgId: 1
     name: accelerator-token-kpi
     folder: Alerting
