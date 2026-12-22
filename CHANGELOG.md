@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.64.2](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.64.1...v1.64.2) (2026-12-22)
+
+
+### Bug Fixes
+
+* **alerting:** link the backup alert to a fixed panel ([#263](https://github.com/jpe-siem-observability/grafana-dashboards/issues/263)) ([e7757c4](https://github.com/jpe-siem-observability/grafana-dashboards/commit/e7757c4a9f61b8febeeb8db1269bbef170cf7a06))
+
 ## [1.64.1](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.64.0...v1.64.1) (2026-12-22)
 
 
