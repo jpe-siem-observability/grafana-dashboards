@@ -43,6 +43,7 @@ groups:
         execErrState: Error
         labels:
           severity: critical
+          repeat: 24h
         annotations:
           summary: >-
             Dataset {{ $labels.name }} on {{ $labels.instance }} uses

@@ -22,8 +22,8 @@ def _unique_rule(uid):
     return matches[0]
 
 
-def test_quota_alert_is_critical_and_the_replica_alert_a_warning():
-    assert _unique_rule(QUOTA_UID)["labels"]["severity"] == "critical"
+def test_quota_alert_is_critical_once_a_day_and_the_replica_alert_a_warning():
+    assert _unique_rule(QUOTA_UID)["labels"] == {"severity": "critical", "repeat": "24h"}
     assert _unique_rule(REPLICA_UID)["labels"]["severity"] == "warning"
 
 
