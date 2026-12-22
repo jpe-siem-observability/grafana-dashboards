@@ -1,0 +1,55 @@
+# Grafana file-provisioned alert rules (unified alerting).
+# ansible-proxmox-apps copies this file into /var/lib/grafana/provisioning/alerting.
+apiVersion: 1
+groups:
+  - orgId: 1
+    name: router-key-refused
+    folder: Alerting
+    interval: 5m
+    rules:
+      - uid: router-key-model-refused
+        title: A router key keeps asking for a model it may not use
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 3600
+              to: 0
+            datasourceUid: victoriametrics
+            model:
+              # The router answers 403 when neither the key nor its team allows the model.
+              expr: >-
+                sum by (api_key_alias, requested_model) (increase(litellm_proxy_failed_requests_metric_total{exception_status="403"}[1h]))
+              instant: true
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 0
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: gt
+                    params:
+                      - 9
+              refId: B
+        for: 0s
+        # No refused request means no series.
+        noDataState: OK
+        execErrState: Error
+        labels:
+          severity: warning
+          ntfy: "true"
+        annotations:
+          summary: >-
+            Router key {{ $labels.api_key_alias }} was refused
+            {{ printf "%.0f" $values.A.Value }} times in one hour
+          description: >-
+            Key {{ $labels.api_key_alias }} asked for model {{ $labels.requested_model }}, which neither
+            the key nor its team allows. The model reads "other" when the router doesn't know the name;
+            the router log has the full name. See /d/litellm-prod-v2.
+          __dashboardUid__: litellm-prod-v2
+          __panelId__: "2"
