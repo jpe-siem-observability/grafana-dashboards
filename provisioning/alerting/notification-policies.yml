@@ -1,7 +1,7 @@
 # Every route groups alerts by rule and Grafana folder. Critical alerts post
 # one Slack message per rule, repeat every 4h while any host still fires (an
-# alert labelled repeat=30m repeats every 30 minutes), and name recovered
-# hosts in the follow-up. Warning/info send one grouped webhook payload per
+# alert labelled repeat=30m repeats every 30 minutes, repeat=24h once a day),
+# and name recovered hosts in the follow-up. Warning/info send one grouped webhook payload per
 # rule; the webhook consumer unrolls its alerts array into one event per alert
 # instance.
 apiVersion: 1
@@ -20,6 +20,12 @@ policies:
           - ["repeat", "=", "30m"]
         group_interval: 15m
         repeat_interval: 30m
+      # A critical state that lasts days posts once a day.
+      - receiver: critical-slack
+        object_matchers:
+          - ["repeat", "=", "24h"]
+        group_interval: 15m
+        repeat_interval: 24h
       # Overrides only the two intervals.
       - receiver: critical-slack
         object_matchers:

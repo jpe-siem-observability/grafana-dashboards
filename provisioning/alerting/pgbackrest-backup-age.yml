@@ -38,19 +38,57 @@ groups:
                 or
                 label_replace(
                   label_replace(
-                    min by (stanza) (pgbackrest_backup_since_last_completion_seconds) > bool 108000,
-                    "condition", "newest backup older than 30 hours", "stanza", ".*"
-                  ),
-                  "panel_id", "2", "stanza", ".*"
-                )
-                or
-                label_replace(
-                  label_replace(
                     max by (stanza) (pgbackrest_backup_last_error_status{backup_type="incr"}) > bool 0,
                     "condition", "last backup error status is non-zero", "stanza", ".*"
                   ),
                   "panel_id", "3", "stanza", ".*"
                 )
+              instant: true
+              range: false
+              refId: A
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: gt
+                    params:
+                      - 0
+              refId: B
+        noDataState: Alerting
+        execErrState: Alerting
+      - uid: pgbackrest-newest-backup-overdue
+        title: Newest pgBackRest backup older than 36 hours
+        condition: B
+        for: 15m
+        labels:
+          severity: critical
+          repeat: 24h
+        annotations:
+          __dashboardUid__: pgbackrest-backups
+          __panelId__: "2"
+          summary: >-
+            Newest pgBackRest backup of {{ $labels.guest }} is older than 36 hours or not measured.
+          description: >-
+            Each database primary reports the age of its newest backup. The
+            alert fires above 36 hours, and also when a scraped host delivers
+            no backup metric. See /d/pgbackrest-backups.
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 900
+              to: 0
+            datasourceUid: victoriametrics
+            model:
+              editorMode: code
+              # The second arm covers a host whose exporter is down: it has an
+              # up series and no backup age.
+              expr: >-
+                min by (guest) (pgbackrest_backup_since_last_completion_seconds) > bool 129600
+                or
+                max by (guest) (up{job="pgbackrest_exporter"}) == bool 0
               instant: true
               range: false
               refId: A
