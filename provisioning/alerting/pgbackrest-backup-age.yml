@@ -13,12 +13,12 @@ groups:
           severity: warning
         annotations:
           __dashboardUid__: pgbackrest-backups
-          __panelId__: '{{ index $labels "panel_id" }}'
+          __panelId__: "1"
           summary: >-
             pgBackRest stanza {{ index $labels "stanza" }}: {{ index $labels "condition" }}.
           description: >-
             Stanza {{ index $labels "stanza" }} met the {{ index $labels "condition" }} condition.
-            Review the linked pgBackRest backups panel.
+            Review the linked pgBackRest backups dashboard.
         data:
           - refId: A
             relativeTimeRange:
@@ -29,19 +29,13 @@ groups:
               editorMode: code
               expr: >-
                 label_replace(
-                  label_replace(
-                    min by (stanza) (pgbackrest_backup_since_last_completion_seconds{backup_type="full"}) > bool 691200,
-                    "condition", "full backup older than 8 days", "stanza", ".*"
-                  ),
-                  "panel_id", "1", "stanza", ".*"
+                  min by (stanza) (pgbackrest_backup_since_last_completion_seconds{backup_type="full"}) > bool 691200,
+                  "condition", "full backup older than 8 days", "stanza", ".*"
                 )
                 or
                 label_replace(
-                  label_replace(
-                    max by (stanza) (pgbackrest_backup_last_error_status{backup_type="incr"}) > bool 0,
-                    "condition", "last backup error status is non-zero", "stanza", ".*"
-                  ),
-                  "panel_id", "3", "stanza", ".*"
+                  max by (stanza) (pgbackrest_backup_last_error_status{backup_type="incr"}) > bool 0,
+                  "condition", "last backup error status is non-zero", "stanza", ".*"
                 )
               instant: true
               range: false
