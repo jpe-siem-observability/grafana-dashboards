@@ -122,7 +122,7 @@ def spend_rules():
 @pytest.mark.parametrize(
     "uid,target",
     [
-        ("accelerator-slot-underuse-gpu-primary", 4),
+        ("accelerator-slot-underuse-gpu-primary", 8),
         ("accelerator-slot-underuse-gpu-secondary", 2),
         ("accelerator-slot-underuse-mac-primary", 1),
     ],

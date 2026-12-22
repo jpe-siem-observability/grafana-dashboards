@@ -25,7 +25,7 @@
       "id": 1,
       "type": "stat",
       "title": "GPU primary · 4h average running requests",
-      "description": "Four-hour average of llm:requests_running, the requests being served at once. Green from this lane's target of 4, yellow from half of it, red below that. A missing series shows no data.",
+      "description": "Four-hour average of llm:requests_running, the requests being served at once. Green from 8, half of this lane's 16 slots, yellow from 4, red below that. A missing series shows no data.",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"
@@ -51,11 +51,11 @@
               },
               {
                 "color": "yellow",
-                "value": 2
+                "value": 4
               },
               {
                 "color": "green",
-                "value": 4
+                "value": 8
               }
             ]
           }

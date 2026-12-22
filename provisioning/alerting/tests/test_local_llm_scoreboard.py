@@ -50,7 +50,7 @@ def local_model_regex():
 @pytest.mark.parametrize(
     "lane,target",
     [
-        ("gpu-primary", 4),
+        ("gpu-primary", 8),
         ("gpu-secondary", 2),
         ("mac-primary", 1),
     ],
