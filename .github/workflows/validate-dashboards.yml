@@ -30,3 +30,15 @@ jobs:
         env:
           YQ: .venv/bin/yq
         run: .venv/bin/python -m pytest -q provisioning/alerting/tests
+      - name: Start Grafana with every alert file
+        env:
+          # renovate: datasource=docker depName=grafana/grafana
+          GRAFANA_IMAGE: "grafana/grafana:13.4.0"
+        run: |
+          docker create --name grafana -p 3000:3000 \
+            -e GRAFANA_ALERT_SLACK_BOT_TOKEN=unused -e GRAFANA_ALERT_SLACK_CRITICAL_CHANNEL_ID=unused "$GRAFANA_IMAGE"
+          docker cp provisioning/alerting/. grafana:/etc/grafana/provisioning/alerting/
+          docker cp provisioning/alerting/tests/cribl-contact-point.yml grafana:/etc/grafana/provisioning/alerting/
+          docker start grafana
+          curl -fsS --retry 30 --retry-delay 2 --retry-all-errors http://127.0.0.1:3000/api/health ||
+            { docker logs grafana 2>&1 | grep 'level=error'; exit 1; }
