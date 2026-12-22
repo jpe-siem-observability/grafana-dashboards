@@ -120,38 +120,38 @@ def spend_rules():
 
 
 @pytest.mark.parametrize(
-    "uid",
+    "uid,target",
     [
-        "accelerator-slot-underuse-gpu-primary",
-        "accelerator-slot-underuse-gpu-secondary",
-        "accelerator-slot-underuse-mac-primary",
+        ("accelerator-slot-underuse-gpu-primary", 8),
+        ("accelerator-slot-underuse-gpu-secondary", 2),
+        ("accelerator-slot-underuse-mac-primary", 1),
     ],
 )
-def test_lane_underuse_window_threshold_and_delivery(rules, uid):
+def test_lane_underuse_window_threshold_and_delivery(rules, uid, target):
     rule = rules[uid]
     lane = uid.removeprefix("accelerator-slot-underuse-")
     query, threshold = rule["data"]
     assert query["model"]["expr"] == (
-        f'avg_over_time(accelerator:slot_duty_cycle:ratio{{accelerator="{lane}"}}[4h])'
+        f'avg_over_time(sum by (accelerator) (llm:requests_running{{accelerator="{lane}"}})[4h:1m])'
     )
     assert query["datasourceUid"] == "victoriametrics"
     assert query["relativeTimeRange"]["from"] == 14400
     assert threshold["model"]["conditions"][0]["evaluator"] == {
-        "type": "lt", "params": [0.5],
+        "type": "lt", "params": [target],
     }
     assert rule["for"] == "15m"
-    assert rule["keepFiringFor"] == "30m"
+    assert rule["keepFiringFor"] == "24h"
     assert rule["noDataState"] == "OK"
     assert rule["labels"] == {"severity": "warning", "ntfy": "true"}
     assert "notification_settings" not in rule
-    assert "slot duty cycle" in rule["annotations"]["summary"]
-    assert "slot duty cycle" in rule["annotations"]["description"]
+    assert "running requests" in rule["annotations"]["summary"]
+    assert "llm:requests_running" in rule["annotations"]["description"]
     assert "token utilization" not in rule["annotations"]["summary"]
-    assert "slot duty cycle" in rule["title"]
+    assert "running requests" in rule["title"]
     assert "busy percent" not in rule["title"]
 
 
-def test_one_slot_duty_underuse_rule_per_serving_lane(rules):
+def test_one_underuse_rule_per_serving_lane(rules):
     underuse_rules = [
         rule for rule in rules.values()
         if rule["uid"].startswith("accelerator-slot-underuse-")
@@ -191,7 +191,7 @@ def test_lane_underuse_links_its_scoreboard_panel(rules, uid, panel_id):
         panel for panel in dashboard["panels"] if str(panel["id"]) == panel_id
     )
     assert any(
-        "accelerator:slot_duty_cycle:ratio" in target.get("expr", "")
+        target.get("expr") == rule["data"][0]["model"]["expr"]
         for target in panel.get("targets", [])
     )
 
@@ -214,8 +214,8 @@ def test_kpi_absence_rules_keep_dashboard_annotations_and_warning_policy(rules, 
     assert rule["annotations"] == WARNING_KPI_ANNOTATIONS[uid]
 
 
-def test_slot_duty_cycle_is_the_only_underuse_family():
-    """Below-threshold (lt) rules on accelerator: metrics form one family, reading the slot duty cycle."""
+def test_running_requests_is_the_only_underuse_family():
+    """Below-threshold (lt) rules on accelerator or running-request metrics form one family, reading llm:requests_running."""
     families = set()
     underuse_expressions = []
     for path in sorted(ALERTING.glob("*.yml")):
@@ -232,13 +232,16 @@ def test_slot_duty_cycle_is_the_only_underuse_family():
                 )
                 if rule["uid"] == PROMPT_CACHE_RULE_UID:
                     continue
-                if evaluator.get("type") == "lt" and "accelerator:" in expression:
+                if evaluator.get("type") == "lt" and (
+                    "accelerator:" in expression
+                    or "llm:requests_running" in expression
+                ):
                     families.add(group["name"])
                     underuse_expressions.append(expression)
     assert families == {"accelerator-token-underuse"}
     assert len(underuse_expressions) == 3
     for expression in underuse_expressions:
-        assert "accelerator:slot_duty_cycle:ratio" in expression
+        assert "llm:requests_running" in expression
         assert "accelerator:token_utilization:ratio" not in expression
         assert "accelerator:busy_percent" not in expression
 

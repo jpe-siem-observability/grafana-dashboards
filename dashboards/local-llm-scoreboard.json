@@ -2,7 +2,7 @@
   "annotations": {
     "list": []
   },
-  "description": "Local serving lanes gpu-primary, gpu-secondary and mac-primary: slot duty cycle per lane and the context-weighted aggregate across lanes lead as the utilization KPI, with VRAM utilization and total tokens per second (1h, 4h, 12h and 24h means) as reference metrics. Token utilization, token throughput against each lane's maximum generation rate, and GPU duty cycle are secondary signals. Router requests and output tokens per hour show local (api_provider hosted_vllm, or api_provider openai with a model from the cents meter's local model list) and cloud (everything else) traffic in separate panels that are never summed. The litellm-internal-health-check team is excluded.",
+  "description": "Local serving lanes gpu-primary, gpu-secondary and mac-primary: average running requests per lane and the context-weighted slot duty cycle across lanes lead as the utilization KPI, with VRAM utilization and total tokens per second (1h, 4h, 12h and 24h means) as reference metrics. Token utilization, token throughput against each lane's maximum generation rate, and GPU duty cycle are secondary signals. Router requests and output tokens per hour show local (api_provider hosted_vllm, or api_provider openai with a model from the cents meter's local model list) and cloud (everything else) traffic in separate panels that are never summed. The litellm-internal-health-check team is excluded.",
   "editable": false,
   "fiscalYearStartMonth": 0,
   "graphTooltip": 2,
@@ -24,8 +24,8 @@
     {
       "id": 1,
       "type": "stat",
-      "title": "GPU primary · 4h slot duty cycle",
-      "description": "Four-hour average of accelerator:slot_duty_cycle:ratio, in-flight requests divided by serving slots: red below 50%, yellow from 50%, green from 75%. A missing series shows 0.",
+      "title": "GPU primary · 4h average running requests",
+      "description": "Four-hour average of llm:requests_running, the requests being served at once. Green from 8, half of this lane's 16 slots, yellow from 4, red below that. A missing series shows no data.",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"
@@ -38,9 +38,10 @@
       },
       "fieldConfig": {
         "defaults": {
-          "unit": "percent",
+          "unit": "short",
+          "decimals": 1,
           "min": 0,
-          "noValue": "0",
+          "noValue": "no data",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -50,11 +51,11 @@
               },
               {
                 "color": "yellow",
-                "value": 50
+                "value": 4
               },
               {
                 "color": "green",
-                "value": 75
+                "value": 8
               }
             ]
           }
@@ -83,7 +84,7 @@
             "uid": "victoriametrics"
           },
           "editorMode": "code",
-          "expr": "100 * avg_over_time(accelerator:slot_duty_cycle:ratio{accelerator=\"gpu-primary\"}[4h]) or on() vector(0)",
+          "expr": "avg_over_time(sum by (accelerator) (llm:requests_running{accelerator=\"gpu-primary\"})[4h:1m])",
           "legendFormat": "GPU primary",
           "instant": true,
           "range": false
@@ -93,8 +94,8 @@
     {
       "id": 2,
       "type": "stat",
-      "title": "GPU secondary · 4h slot duty cycle",
-      "description": "Four-hour average of accelerator:slot_duty_cycle:ratio, in-flight requests divided by serving slots: red below 50%, yellow from 50%, green from 75%. A missing series shows 0.",
+      "title": "GPU secondary · 4h average running requests",
+      "description": "Four-hour average of llm:requests_running, the requests being served at once. Green from this lane's target of 2, yellow from half of it, red below that. A missing series shows no data.",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"
@@ -107,9 +108,10 @@
       },
       "fieldConfig": {
         "defaults": {
-          "unit": "percent",
+          "unit": "short",
+          "decimals": 1,
           "min": 0,
-          "noValue": "0",
+          "noValue": "no data",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -119,11 +121,11 @@
               },
               {
                 "color": "yellow",
-                "value": 50
+                "value": 1
               },
               {
                 "color": "green",
-                "value": 75
+                "value": 2
               }
             ]
           }
@@ -152,7 +154,7 @@
             "uid": "victoriametrics"
           },
           "editorMode": "code",
-          "expr": "100 * avg_over_time(accelerator:slot_duty_cycle:ratio{accelerator=\"gpu-secondary\"}[4h]) or on() vector(0)",
+          "expr": "avg_over_time(sum by (accelerator) (llm:requests_running{accelerator=\"gpu-secondary\"})[4h:1m])",
           "legendFormat": "GPU secondary",
           "instant": true,
           "range": false
@@ -162,8 +164,8 @@
     {
       "id": 3,
       "type": "stat",
-      "title": "Mac primary · 4h slot duty cycle",
-      "description": "Four-hour average of accelerator:slot_duty_cycle:ratio, in-flight requests divided by serving slots: red below 50%, yellow from 50%, green from 75%. A missing series shows 0. This lane has no engine in-flight metric yet, so its GPU active ratio stands in (provenance proxy).",
+      "title": "Mac primary · 4h average running requests",
+      "description": "Four-hour average of llm:requests_running, the requests being served at once. Green from this lane's target of 1, yellow from half of it, red below that. A missing series shows no data.",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"
@@ -176,9 +178,10 @@
       },
       "fieldConfig": {
         "defaults": {
-          "unit": "percent",
+          "unit": "short",
+          "decimals": 1,
           "min": 0,
-          "noValue": "0",
+          "noValue": "no data",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -188,11 +191,11 @@
               },
               {
                 "color": "yellow",
-                "value": 50
+                "value": 0.5
               },
               {
                 "color": "green",
-                "value": 75
+                "value": 1
               }
             ]
           }
@@ -221,7 +224,7 @@
             "uid": "victoriametrics"
           },
           "editorMode": "code",
-          "expr": "100 * avg_over_time(accelerator:slot_duty_cycle:ratio{accelerator=\"mac-primary\"}[4h]) or on() vector(0)",
+          "expr": "avg_over_time(sum by (accelerator) (llm:requests_running{accelerator=\"mac-primary\"})[4h:1m])",
           "legendFormat": "Mac primary",
           "instant": true,
           "range": false

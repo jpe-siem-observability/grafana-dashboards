@@ -47,32 +47,37 @@ def local_model_regex():
     return regexes.pop()
 
 
-@pytest.mark.parametrize("lane", LANES)
-def test_headline_slot_duty_cycle_reads_zero_for_a_missing_lane(panels, lane):
-    # The lane series keeps its accelerator label, so only on() stops vector(0)
-    # from adding a second, zero-valued series when the lane is present.
+@pytest.mark.parametrize(
+    "lane,target",
+    [
+        ("gpu-primary", 8),
+        ("gpu-secondary", 2),
+        ("mac-primary", 1),
+    ],
+)
+def test_headline_running_requests_show_no_data_for_a_missing_lane(panels, lane, target):
+    # A missing lane must not read as zero.
     expression = (
-        "100 * avg_over_time(accelerator:slot_duty_cycle:ratio"
-        f'{{accelerator="{lane}"}}[4h]) or on() vector(0)'
+        f'avg_over_time(sum by (accelerator) (llm:requests_running{{accelerator="{lane}"}})[4h:1m])'
     )
     matches = [
-        (panel, target)
+        (panel, target_series)
         for panel in panels
-        for target in panel["targets"]
-        if target["expr"] == expression
+        for target_series in panel["targets"]
+        if target_series["expr"] == expression
     ]
     assert len(matches) == 1, f"{lane} needs exactly one headline stat"
-    panel, target = matches[0]
+    panel, target_series = matches[0]
     assert panel["type"] == "stat"
     assert panel["gridPos"]["y"] == 0
-    assert target["instant"] is True
+    assert target_series["instant"] is True
     defaults = panel["fieldConfig"]["defaults"]
-    assert defaults["unit"] == "percent"
-    assert defaults["noValue"] == "0"
+    assert defaults["unit"] == "short"
+    assert defaults["noValue"] == "no data"
     assert defaults["thresholds"]["steps"] == [
         {"color": "red", "value": None},
-        {"color": "yellow", "value": 50},
-        {"color": "green", "value": 75},
+        {"color": "yellow", "value": target / 2},
+        {"color": "green", "value": target},
     ]
 
 
@@ -81,7 +86,7 @@ def test_headline_lane_stats_keep_their_panel_ids(panels):
         re.search(r'accelerator="([^"]+)"', target["expr"])[1]: panel["id"]
         for panel in panels
         for target in panel["targets"]
-        if "accelerator:slot_duty_cycle:ratio" in target["expr"]
+        if "llm:requests_running" in target["expr"]
     }
     assert ids == {"gpu-primary": 1, "gpu-secondary": 2, "mac-primary": 3}
 
@@ -103,7 +108,14 @@ def test_headline_row_ends_with_the_context_weighted_aggregate(panels):
     defaults = panel["fieldConfig"]["defaults"]
     assert defaults["unit"] == "percent"
     assert defaults["noValue"] == "0"
-    assert defaults["thresholds"] == headline[0]["fieldConfig"]["defaults"]["thresholds"]
+    assert defaults["thresholds"] == {
+        "mode": "absolute",
+        "steps": [
+            {"color": "red", "value": None},
+            {"color": "yellow", "value": 50},
+            {"color": "green", "value": 75},
+        ],
+    }
 
 
 def test_vram_row_sits_directly_below_the_headline_row(panels):
