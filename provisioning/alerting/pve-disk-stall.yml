@@ -1,0 +1,53 @@
+# Grafana file-provisioned alert rules (unified alerting).
+# ansible-proxmox-apps copies this file into /var/lib/grafana/provisioning/alerting.
+apiVersion: 1
+groups:
+  - orgId: 1
+    name: pve-disk-stall
+    folder: Alerting
+    interval: 5m
+    rules:
+      - uid: pve-host-disk-stall-high
+        title: PVE host stalled on disk above 40 percent for 30 minutes
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 1800
+              to: 0
+            datasourceUid: victoriametrics
+            model:
+              # Share of time in which every task that could run waits on disk (kernel pressure data).
+              expr: >-
+                rate(node_pressure_io_stalled_seconds_total{job="pve_node_exporter"}[30m])
+              instant: true
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 0
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: gt
+                    params:
+                      - 0.4
+              refId: B
+        for: 30m
+        noDataState: OK
+        execErrState: Error
+        labels:
+          severity: warning
+          ntfy: "true"
+        annotations:
+          summary: >-
+            PVE host {{ $labels.instance }} spends
+            {{ $values.A.Value | humanizePercentage }} of its time stalled on disk
+          description: >-
+            Every task that could run on {{ $labels.instance }} has waited on disk for more
+            than 40 percent of the time for 30 minutes. See /d/disk-io-top-writers.
+          __dashboardUid__: disk-io-top-writers
+          __panelId__: "9"
