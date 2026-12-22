@@ -1,0 +1,10 @@
+# The notification policies name this contact point, which the Ansible grafana_stack role provides.
+apiVersion: 1
+contactPoints:
+  - orgId: 1
+    name: cribl-alerts
+    receivers:
+      - uid: cribl-alerts
+        type: webhook
+        settings:
+          url: http://127.0.0.1:9
