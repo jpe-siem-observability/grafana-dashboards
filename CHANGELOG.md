@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.63.0](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.62.0...v1.63.0) (2026-12-22)
+
+
+### Features
+
+* **alerting:** warn when a router key keeps asking for a model it may not use ([#256](https://github.com/jpe-siem-observability/grafana-dashboards/issues/256)) ([8f461b6](https://github.com/jpe-siem-observability/grafana-dashboards/commit/8f461b669587112765bbbf7bd03f0f83a4199513))
+
 ## [1.62.0](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.61.1...v1.62.0) (2026-12-22)
 
 
