@@ -1,6 +1,7 @@
 ---
 # Grafana unified alerting. Claude usage cost over the last 24 hours
-# against a declared daily line; alert only.
+# against a declared daily line, and the number of sessions working at
+# once; alert only.
 apiVersion: 1
 groups:
   - orgId: 1
@@ -54,6 +55,53 @@ groups:
             US dollars in the last 24 hours.
             The daily line is 550 US dollars.
             Models matching claude-.* count.
+            See /d/claude-subscription-burn.
+          __dashboardUid__: claude-subscription-burn
+          __panelId__: "2"
+      - uid: claude-sessions-at-once
+        title: TOO MANY CLAUDE SESSIONS AT ONCE
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: victoriametrics
+            model:
+              expr: count(count by (session_id) (increase(claude_code_cost_usage_total{model=~"claude-.*"}[10m]) > 0))
+              instant: true
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 0
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: math
+              expression: $A > 6
+              refId: B
+          - refId: C
+            relativeTimeRange:
+              from: 3600
+              to: 0
+            datasourceUid: victoriametrics
+            model:
+              expr: sum(increase(claude_code_cost_usage_total{model=~"claude-.*"}[1h]))
+              instant: true
+              refId: C
+        for: 10m
+        # No working session means no series.
+        noDataState: OK
+        execErrState: Error
+        labels:
+          severity: critical
+          repeat: 30m
+        annotations:
+          summary: >-
+            {{ printf "%.0f" $values.A.Value }} Claude sessions work at the same time, the limit is 6.
+            The last hour cost {{ printf "%.0f" $values.C.Value }} US dollars at list price. Pause or close some.
+          description: >-
+            Sessions with any Claude usage in the last 10 minutes, over all machines.
             See /d/claude-subscription-burn.
           __dashboardUid__: claude-subscription-burn
           __panelId__: "2"
