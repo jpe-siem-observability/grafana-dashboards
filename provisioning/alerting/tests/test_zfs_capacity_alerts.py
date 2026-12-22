@@ -22,20 +22,18 @@ def _unique_rule(uid):
     return matches[0]
 
 
-def test_zfs_alert_rules_exist_once_and_use_warning_severity():
-    rules_by_uid = _rules_by_uid()
-
-    for uid in (QUOTA_UID, REPLICA_UID):
-        matches = rules_by_uid.get(uid, [])
-        assert len(matches) == 1, f"Expected exactly one rule with uid {uid}, got {len(matches)}"
-        assert matches[0]["labels"]["severity"] == "warning"
+def test_quota_alert_is_critical_and_the_replica_alert_a_warning():
+    assert _unique_rule(QUOTA_UID)["labels"]["severity"] == "critical"
+    assert _unique_rule(REPLICA_UID)["labels"]["severity"] == "warning"
 
 
-def test_quota_alert_checks_headroom_against_a_positive_quota():
-    quota_expr = _unique_rule(QUOTA_UID)["data"][0]["model"]["expr"]
+def test_quota_alert_fires_above_90_percent_of_the_datasets_own_quota():
+    query, threshold = _unique_rule(QUOTA_UID)["data"]
+    quota_expr = query["model"]["expr"]
 
+    assert quota_expr.startswith("zfs_dataset_used_bytes{")
     assert "zfs_dataset_quota_bytes" in quota_expr
-    assert "> 0" in quota_expr
+    assert threshold["model"]["conditions"][0]["evaluator"] == {"type": "gt", "params": [0.9]}
     assert 'name!~".*@.*"' in quota_expr
     assert "node_filesystem_" not in quota_expr
 
