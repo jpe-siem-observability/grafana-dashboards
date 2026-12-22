@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.61.0](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.60.1...v1.61.0) (2026-12-22)
+
+
+### Features
+
+* **alerting:** warn when a PVE host stays stalled on disk ([#251](https://github.com/jpe-siem-observability/grafana-dashboards/issues/251)) ([a5f35e1](https://github.com/jpe-siem-observability/grafana-dashboards/commit/a5f35e108c3d373737bbcddad696be667e9ce810))
+
 ## [1.60.1](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.60.0...v1.60.1) (2026-12-19)
 
 
