@@ -54,3 +54,4 @@ groups:
             A leak, radon or smoke problem there would go unnoticed. Check the device's battery, power
             and connection.
           __dashboardUid__: telemetry-health
+          __panelId__: "1"
