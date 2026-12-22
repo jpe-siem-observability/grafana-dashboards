@@ -1,0 +1,52 @@
+# Grafana file-provisioned alert rule: the always-on workstation starts no new
+# programs. Its collector starts one program every 15 seconds and publishes this
+# metric each time, so a growing age means that new programs do not start or that
+# the workstation is not reachable.
+# ansible-proxmox-apps copies this file into /var/lib/grafana/provisioning/alerting.
+apiVersion: 1
+groups:
+  - orgId: 1
+    name: workstation-program-start
+    folder: Alerting
+    interval: 1m
+    rules:
+      - uid: workstation-program-start-stalled
+        title: Operator workstation starts no new programs
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: victoriametrics
+            model:
+              expr: time() - max(tlast_over_time(mac_program_start_ok[6h]))
+              instant: true
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 0
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: gt
+                    params:
+                      - 90
+              refId: B
+        for: 0s
+        noDataState: Alerting
+        execErrState: Error
+        labels:
+          severity: critical
+          ntfy: "true"
+        annotations:
+          __dashboardUid__: macos-ui-stalls
+          __panelId__: "10"
+          summary: >-
+            The operator workstation has started no new program for {{ $values.A.Value | humanizeDuration }}.
+          description: >-
+            Every session on the workstation waits while new programs do not start.
