@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.64.1](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.64.0...v1.64.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* **alerting:** alert on full dataset quotas and overdue backups ([#261](https://github.com/jpe-siem-observability/grafana-dashboards/issues/261)) ([e8f78de](https://github.com/jpe-siem-observability/grafana-dashboards/commit/e8f78de06aa08b2543d9ef5b6a0f701f9bbe1834))
+
 ## [1.64.0](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.63.0...v1.64.0) (2026-12-22)
 
 
