@@ -1,0 +1,154 @@
+# Grafana file-provisioned alert rules: the internet lines.
+# The gateway checks each line against several targets; the ping probes see
+# whether any line carries traffic. The gateway names the lines itself.
+# The grafana_stack role copies this file into /var/lib/grafana/provisioning/alerting.
+apiVersion: 1
+groups:
+  - orgId: 1
+    name: internet-lines
+    folder: Alerting
+    interval: 1m
+    rules:
+      - uid: internet-line-down
+        title: Internet line is down
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 900
+              to: 0
+            datasourceUid: victoriametrics
+            model:
+              editorMode: code
+              # The second factor is 1 and only adds the name of the line.
+              expr: >-
+                max by (wan_networkgroup) (unpoller_device_wan_monitor_availability_percent{wan_networkgroup=~"WAN|WAN2"})
+                * on (wan_networkgroup) group_left (wan_name) (unpoller_wan_failover_priority * 0 + 1)
+              instant: true
+              range: false
+              refId: A
+          # When the line last answered, as a unix time.
+          - refId: S
+            relativeTimeRange:
+              from: 900
+              to: 0
+            datasourceUid: victoriametrics
+            model:
+              editorMode: code
+              expr: >-
+                max by (wan_networkgroup) (tlast_over_time((unpoller_device_wan_monitor_availability_percent{wan_networkgroup=~"WAN|WAN2"} > 0)[14d:5m]))
+                * on (wan_networkgroup) group_left (wan_name) (unpoller_wan_failover_priority * 0 + 1)
+              instant: true
+              range: false
+              refId: S
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: lt
+                    params:
+                      - 1
+              refId: B
+        for: 10m
+        # internet-lines-no-data reports missing series by name.
+        noDataState: OK
+        execErrState: Error
+        labels:
+          severity: critical
+        annotations:
+          __dashboardUid__: homelab-overview
+          __panelId__: "6"
+          summary: >-
+            Internet line {{ $labels.wan_name }} is down
+            {{ if $values.S.Value }}since {{ humanizeTimestamp $values.S.Value }}{{ else }}for more than 14 days{{ end }}.
+            No backup line is left.
+      - uid: internet-was-away
+        title: Internet was away
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 1800
+              to: 0
+            datasourceUid: victoriametrics
+            model:
+              editorMode: code
+              # Minutes in which both targets were silent for at least one full
+              # minute. No message can leave while the internet is away, so the
+              # rule starts to fire when a target answers again, and it fires
+              # for longer than the 15 minutes after which the route tries again.
+              expr: >-
+                clamp_max((sum_over_time((max(max_over_time(probe_success{job="blackbox_icmp", instance=~"1.1.1.1|8.8.8.8"}[1m])) == bool 0)[30m:15s]) > 0) + 3, 120) / 4
+                and max(probe_success{job="blackbox_icmp", instance=~"1.1.1.1|8.8.8.8"}) == 1
+              instant: true
+              range: false
+              refId: A
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: gt
+                    params:
+                      - 0
+              refId: B
+        for: 0m
+        noDataState: OK
+        execErrState: Error
+        labels:
+          severity: critical
+        annotations:
+          __dashboardUid__: homelab-overview
+          __panelId__: "6"
+          summary: >-
+            The internet is back. In the last 30 minutes it was away for about
+            {{ printf "%.0f" $values.A.Value }} minutes.
+      - uid: internet-lines-no-data
+        title: Internet line metrics are missing
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 900
+              to: 0
+            datasourceUid: victoriametrics
+            model:
+              editorMode: code
+              expr: >-
+                absent_over_time(unpoller_device_wan_monitor_availability_percent{wan_networkgroup="WAN"}[15m])
+                or absent_over_time(unpoller_device_wan_monitor_availability_percent{wan_networkgroup="WAN2"}[15m])
+                or absent_over_time(unpoller_wan_failover_priority{wan_networkgroup="WAN"}[15m])
+                or absent_over_time(unpoller_wan_failover_priority{wan_networkgroup="WAN2"}[15m])
+                or absent_over_time(probe_success{job="blackbox_icmp", instance="1.1.1.1"}[15m])
+                or absent_over_time(probe_success{job="blackbox_icmp", instance="8.8.8.8"}[15m])
+              instant: true
+              range: false
+              refId: A
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: gt
+                    params:
+                      - 0
+              refId: B
+        for: 0m
+        noDataState: OK
+        execErrState: Error
+        labels:
+          severity: critical
+        annotations:
+          __dashboardUid__: homelab-overview
+          __panelId__: "6"
+          summary: >-
+            No data for 15 minutes about
+            {{ if $labels.wan_networkgroup }}internet line {{ $labels.wan_networkgroup }}{{ else }}the ping to {{ $labels.instance }}{{ end }}.
+            The internet alerts cannot see it.
