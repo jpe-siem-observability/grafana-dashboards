@@ -17,8 +17,8 @@ groups:
               to: 0
             datasourceUid: victoriametrics
             model:
-              # Slot duty cycle per accelerator, fleet slot utilization, and
-              # VRAM utilization detect accelerator:serving_slots drift.
+              # Slot duty cycle per accelerator and fleet slot utilization
+              # detect accelerator:serving_slots drift.
               # Token utilization is excluded because it can normally exceed
               # 1.0. label_replace gives each series a kpi label for the summary.
               expr: >-
@@ -26,8 +26,6 @@ groups:
                 "kpi", "accelerator:slot_duty_cycle:ratio", "", "")
                 or label_replace(accelerator:slot_utilization:ratio,
                 "kpi", "accelerator:slot_utilization:ratio", "", "")
-                or label_replace(accelerator:vram_utilization:ratio,
-                "kpi", "accelerator:vram_utilization:ratio", "", "")
               instant: true
               refId: A
           - refId: B
@@ -60,10 +58,5 @@ groups:
             engine's max_num_seqs or parallel setting
           description: >-
             The {{ $labels.kpi }} ratio stayed above 1.0 for 10 minutes.
-            {{ if eq $labels.kpi "accelerator:vram_utilization:ratio" }}VRAM
-            utilization is memory used over used plus free, with no
-            serving-slot denominator, so this points at shrinking memory
-            headroom rather than serving-slot drift.{{ else }}The recorded
-            slot-count constant behind the ratio no longer matches the
-            engine's real configuration, so this points at serving-slot
-            drift.{{ end }}
+            The recorded slot count behind the ratio does not match the
+            engine's real configuration.
