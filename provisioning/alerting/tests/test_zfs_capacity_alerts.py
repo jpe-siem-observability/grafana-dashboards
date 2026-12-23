@@ -41,6 +41,6 @@ def test_quota_alert_fires_above_90_percent_of_the_datasets_own_quota():
 def test_replica_alert_checks_replica_snapshot_age_by_source():
     replica_expr = _unique_rule(REPLICA_UID)["data"][0]["model"]["expr"]
 
-    assert "bulk/replica/" in replica_expr
+    assert "(bulk|backup)/replica/" in replica_expr
     assert "26*3600" in replica_expr
     assert "node_filesystem_" not in replica_expr

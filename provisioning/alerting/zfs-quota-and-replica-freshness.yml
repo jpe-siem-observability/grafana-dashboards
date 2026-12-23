@@ -64,12 +64,12 @@ groups:
               to: 0
             datasourceUid: victoriametrics
             model:
-              # Newest snapshot age per bulk/replica dataset, counted per
+              # Newest snapshot age per replica dataset in either pool, counted per
               # (instance, source). Each dataset name is source, rest, tag;
               # label_replace recovers the dataset path and the source machine
               # so one alert fires per source instead of per dataset.
               expr: >-
-                count by (instance, source) ((time() - max by (instance, source, dataset) (label_replace(label_replace(zfs_dataset_creation_timestamp{name=~"bulk/replica/.+@.+"}, "dataset", "$1", "name", "([^@]+)@.*"), "source", "$1", "name", "bulk/replica/([^/@]+).*"))) > 26*3600)
+                count by (instance, source) ((time() - max by (instance, source, dataset) (label_replace(label_replace(zfs_dataset_creation_timestamp{name=~"(bulk|backup)/replica/.+@.+"}, "dataset", "$1", "name", "([^@]+)@.*"), "source", "$1", "name", "[^/]+/replica/([^/@]+).*"))) > 26*3600)
               instant: true
               refId: A
           - refId: B
@@ -97,7 +97,7 @@ groups:
             {{ $labels.source }} have no snapshot newer than 26 hours
           description: >-
             The newest snapshot (zfs_dataset_creation_timestamp) of
-            {{ $values.A.Value }} bulk/replica datasets from source
+            {{ $values.A.Value }} replica datasets from source
             {{ $labels.source }} on {{ $labels.instance }} is older than 26
             hours. See /d/storage-capacity.
           __dashboardUid__: storage-capacity
