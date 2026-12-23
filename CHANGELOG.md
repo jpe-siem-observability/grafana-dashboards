@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.66.2](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.66.1...v1.66.2) (2026-12-23)
+
+
+### Bug Fixes
+
+* **alerting:** judge the backup age of each pgBackRest repository ([#274](https://github.com/jpe-siem-observability/grafana-dashboards/issues/274)) ([8ab9231](https://github.com/jpe-siem-observability/grafana-dashboards/commit/8ab92316dd0ad989dca9b61873cd78c4f814b55d))
+
 ## [1.66.1](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.66.0...v1.66.1) (2026-12-23)
 
 
