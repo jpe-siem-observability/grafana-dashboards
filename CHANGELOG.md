@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.65.0](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.64.3...v1.65.0) (2026-12-23)
+
+
+### Features
+
+* alert when a trace destination takes no events ([#268](https://github.com/jpe-siem-observability/grafana-dashboards/issues/268)) ([5b1e570](https://github.com/jpe-siem-observability/grafana-dashboards/commit/5b1e5703aa4f29586951be789fa9d552c82e13b3))
+
 ## [1.64.3](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.64.2...v1.64.3) (2026-12-23)
 
 
