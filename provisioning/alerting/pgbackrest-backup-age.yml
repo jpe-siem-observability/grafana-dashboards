@@ -17,7 +17,8 @@ groups:
           summary: >-
             pgBackRest stanza {{ index $labels "stanza" }}: {{ index $labels "condition" }}.
           description: >-
-            Stanza {{ index $labels "stanza" }} met the {{ index $labels "condition" }} condition.
+            Stanza {{ index $labels "stanza" }} met the {{ index $labels "condition" }} condition
+            {{ with index $labels "repo_key" }}in repository {{ . }}{{ end }}.
             Review the linked pgBackRest backups dashboard.
         data:
           - refId: A
@@ -29,7 +30,7 @@ groups:
               editorMode: code
               expr: >-
                 label_replace(
-                  min by (stanza) (pgbackrest_backup_since_last_completion_seconds{backup_type="full"}) > bool 691200,
+                  min by (stanza, repo_key) (pgbackrest_backup_repo_since_last_completion_seconds{backup_type="full"}) > bool 691200,
                   "condition", "full backup older than 8 days", "stanza", ".*"
                 )
                 or
@@ -66,9 +67,10 @@ groups:
           summary: >-
             Newest pgBackRest backup of {{ $labels.guest }} is older than 36 hours or not measured.
           description: >-
-            Each database primary reports the age of its newest backup. The
-            alert fires above 36 hours, and also when a scraped host delivers
-            no backup metric. See /d/pgbackrest-backups.
+            Each database primary reports the age of its newest backup in each
+            repository (1 is local, 2 is offsite). The alert fires above 36
+            hours, and also when a scraped host delivers no backup metric.
+            Repository: {{ with index $labels "repo_key" }}{{ . }}{{ else }}none measured{{ end }}. See /d/pgbackrest-backups.
         data:
           - refId: A
             relativeTimeRange:
@@ -80,7 +82,7 @@ groups:
               # The second arm covers a host whose exporter is down: it has an
               # up series and no backup age.
               expr: >-
-                min by (guest) (pgbackrest_backup_since_last_completion_seconds) > bool 129600
+                min by (guest, repo_key) (pgbackrest_backup_repo_since_last_completion_seconds) > bool 129600
                 or
                 max by (guest) (up{job="pgbackrest_exporter"}) == bool 0
               instant: true

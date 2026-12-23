@@ -6,10 +6,10 @@ backup age over time. Each panel groups its series by stanza.
 
 The dashboard uses the `victoriametrics` datasource. Full backup age is grouped
 by stanza from `pgbackrest_backup_since_last_completion_seconds` with
-`backup_type="full"`. Newest backup age is the minimum age across the metric's
+`backup_type="full"`. The alerts use the same measurement per repository. Newest backup age is the minimum age across the metric's
 backup type and block incremental series. A warning fires when full backup age
 exceeds 8 days or the latest backup error status is non-zero. A critical alert
-fires once a day while the newest backup of a host is older than 36 hours, or
+fires once a day while the newest backup of a host in any repository is older than 36 hours, or
 while a scraped host delivers no backup age.
 
 The last backup status panel and alert use
