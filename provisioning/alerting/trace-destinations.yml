@@ -1,0 +1,110 @@
+# Grafana file-provisioned alert rules (unified alerting).
+# ansible-proxmox-apps copies this file into /var/lib/grafana/provisioning/alerting.
+#
+# Both rules read Cribl Stream's own metrics. A trace destination is in trouble
+# when Stream drops its events, when Langfuse or Phoenix gets nothing, or when
+# events for ClickHouse stay in the queue. ClickHouse gets events only while a
+# coding session runs, so an empty queue with nothing sent is normal there.
+# Counters are absent while they are 0, so silence is read from the health gauge.
+apiVersion: 1
+groups:
+  - orgId: 1
+    name: trace-destinations
+    folder: Alerting
+    interval: 5m
+    rules:
+      - uid: trace-destination-failing
+        title: Trace destination not taking events
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 1800
+              to: 0
+            datasourceUid: victoriametrics
+            model:
+              expr: >-
+                (sum by (output) (sum_over_time(cribl_logstream_total_dropped_events{output=~"open_telemetry:(langfuse|phoenix)_otlp|click_house:.+"}[30m])) > 0)
+                or (count by (output) (last_over_time(cribl_logstream_health_outputs{output=~"open_telemetry:(langfuse|phoenix)_otlp"}[30m]))
+                unless (sum by (output) (sum_over_time(cribl_logstream_total_out_events[30m])) > 0))
+                or (max by (output) (min_over_time(cribl_logstream_pq_queue_size{output=~"click_house:.+"}[30m])) > 0)
+                or absent(last_over_time(cribl_logstream_health_outputs[30m]))
+              instant: true
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 0
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: gt
+                    params:
+                      - 0
+              refId: B
+        for: 30m
+        noDataState: OK
+        execErrState: Error
+        labels:
+          severity: warning
+        annotations:
+          summary: >-
+            {{ if $labels.output }}{{ $labels.output }} has not taken traces properly{{ else }}Cribl Stream has
+            reported no numbers of its own{{ end }} for an hour
+          description: >-
+            Cribl Stream dropped events for this trace destination, sent it
+            nothing, or kept events for ClickHouse waiting in the queue. Without a
+            destination name, the cribl_logstream_* metrics are missing. See
+            /d/telemetry-health.
+          __dashboardUid__: telemetry-health
+      - uid: trace-destination-failing-a-day
+        title: Trace destination not taking events for a day
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 1800
+              to: 0
+            datasourceUid: victoriametrics
+            model:
+              expr: >-
+                (sum by (output) (sum_over_time(cribl_logstream_total_dropped_events{output=~"open_telemetry:(langfuse|phoenix)_otlp|click_house:.+"}[30m])) > 0)
+                or (count by (output) (last_over_time(cribl_logstream_health_outputs{output=~"open_telemetry:(langfuse|phoenix)_otlp"}[30m]))
+                unless (sum by (output) (sum_over_time(cribl_logstream_total_out_events[30m])) > 0))
+                or (max by (output) (min_over_time(cribl_logstream_pq_queue_size{output=~"click_house:.+"}[30m])) > 0)
+                or absent(last_over_time(cribl_logstream_health_outputs[30m]))
+              instant: true
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 0
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: gt
+                    params:
+                      - 0
+              refId: B
+        for: 24h
+        noDataState: OK
+        execErrState: Error
+        labels:
+          severity: critical
+          repeat: 24h
+        annotations:
+          summary: >-
+            {{ if $labels.output }}{{ $labels.output }} has not taken traces properly{{ else }}Cribl Stream has
+            reported no numbers of its own{{ end }} for a day
+          description: >-
+            Cribl Stream dropped events for this trace destination, sent it
+            nothing, or kept events for ClickHouse waiting in the queue. Without a
+            destination name, the cribl_logstream_* metrics are missing. See
+            /d/telemetry-health.
+          __dashboardUid__: telemetry-health
