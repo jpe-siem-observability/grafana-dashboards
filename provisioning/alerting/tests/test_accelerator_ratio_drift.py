@@ -15,12 +15,12 @@ ALERTING = Path(__file__).resolve().parents[1]
 RATIO_SERIES = (
     "accelerator:slot_duty_cycle:ratio",
     "accelerator:slot_utilization:ratio",
-    "accelerator:vram_utilization:ratio",
 )
 
-# Token utilization can normally exceed 1.0; the prompt cache hit ratio has no
-# serving-slot denominator, so it cannot show slot drift.
+# Token utilization can normally exceed 1.0; the prompt cache hit and VRAM ratios
+# have no serving-slot denominator, so they cannot show slot drift.
 EXCLUDED_RATIOS = {
+    "accelerator:vram_utilization:ratio",
     "accelerator:token_utilization:ratio",
     "accelerator:prompt_cache_hit:ratio",
 }
@@ -74,7 +74,7 @@ def test_drift_targets_eligible_recorded_ratio_series_above_one(rule):
         "Stamp every eligible ratio series with a kpi label"
     )
     assert recorded_ratio_series() - targeted == EXCLUDED_RATIOS, (
-        "Only token utilization and the slot-free prompt cache ratio are excluded"
+        "Only token utilization and the ratios without a slot count are excluded"
     )
     assert "clamp" not in expression, "Never clamp the ratio"
     assert query["datasourceUid"] == "victoriametrics"

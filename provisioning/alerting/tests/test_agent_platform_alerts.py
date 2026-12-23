@@ -18,13 +18,14 @@ RETIRED_UNDERUSE_RULE_UIDS = {
     "accelerator-underutilized-gpu-primary",
     "accelerator-underutilized-gpu-secondary",
     "accelerator-underutilized-mac-primary",
+    "accelerator-busy-kpi-missing",
 }
 # Warning-only digest groups: no ntfy label, no notification_settings.
 DIGEST_TIER_GROUPS = {"accelerator-prompt-cache"}
 PROMPT_CACHE_RULE_UID = "accelerator-prompt-cache-low"
 WARNING_KPI_RULE_UIDS = UNDERUSE_RULE_UIDS | {
     "accelerator-token-kpi-missing",
-    "accelerator-busy-kpi-missing",
+    "accelerator-requests-running-missing",
 }
 MAIN_CRITICAL_ANNOTATIONS = {
     "router-429-rate-high": {
@@ -62,12 +63,12 @@ WARNING_KPI_ANNOTATIONS = {
             "in the last 30 minutes."
         ),
     },
-    "accelerator-busy-kpi-missing": {
-        "__dashboardUid__": "local-llm-kpi-trends",
-        "__panelId__": "6",
-        "summary": "{{ $labels.accelerator }} busy percent KPI is absent for 30 minutes",
+    "accelerator-requests-running-missing": {
+        "__dashboardUid__": "local-llm-scoreboard",
+        "__panelId__": "1",
+        "summary": "{{ $labels.accelerator }} has reported no running-request count for 30 minutes",
         "description": (
-            "The serving lane has no accelerator:busy_percent:avg5m samples "
+            "The serving lane has no llm:requests_running samples "
             "in the last 30 minutes."
         ),
     },
@@ -335,11 +336,11 @@ def test_token_absence_is_independent_for_each_serving_lane(rules):
     }
 
 
-def test_busy_series_absence_is_independent_for_each_serving_lane(rules):
-    rule = rules["accelerator-busy-kpi-missing"]
+def test_running_request_absence_is_independent_for_each_serving_lane(rules):
+    rule = rules["accelerator-requests-running-missing"]
     expression = rule["data"][0]["model"]["expr"]
     lanes = re.findall(
-        r'absent_over_time\(accelerator:busy_percent:avg5m'
+        r'absent_over_time\(llm:requests_running'
         r'\{accelerator="([^"]+)"\}\[30m\]\)',
         expression,
     )

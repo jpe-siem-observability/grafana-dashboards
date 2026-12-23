@@ -12,6 +12,8 @@ deleteRules:
     uid: accelerator-underutilized-gpu-secondary
   - orgId: 1
     uid: accelerator-underutilized-mac-primary
+  - orgId: 1
+    uid: accelerator-busy-kpi-missing
 groups:
   - orgId: 1
     name: accelerator-token-underuse
@@ -183,21 +185,21 @@ groups:
           description: >-
             The serving lane has no accelerator:token_utilization:ratio samples in the last 30 minutes.
   - orgId: 1
-    name: accelerator-busy-kpi
+    name: accelerator-requests-running
     folder: Alerting
     interval: 1m
     rules:
       - <<: *critical-alert-defaults
-        uid: accelerator-busy-kpi-missing
-        title: Serving lane busy percent KPI absent for 30 minutes
+        uid: accelerator-requests-running-missing
+        title: Serving lane running requests absent for 30 minutes
         data:
           - <<: *serving-query
             datasourceUid: prometheus
             model:
               expr: >-
-                absent_over_time(accelerator:busy_percent:avg5m{accelerator="gpu-primary"}[30m])
-                or absent_over_time(accelerator:busy_percent:avg5m{accelerator="gpu-secondary"}[30m])
-                or absent_over_time(accelerator:busy_percent:avg5m{accelerator="mac-primary"}[30m])
+                absent_over_time(llm:requests_running{accelerator="gpu-primary"}[30m])
+                or absent_over_time(llm:requests_running{accelerator="gpu-secondary"}[30m])
+                or absent_over_time(llm:requests_running{accelerator="mac-primary"}[30m])
               instant: true
               refId: A
           - *positive-result
@@ -206,12 +208,12 @@ groups:
           <<: *critical-alert-labels
           severity: warning
         annotations:
-          __dashboardUid__: local-llm-kpi-trends
-          __panelId__: "6"
+          __dashboardUid__: local-llm-scoreboard
+          __panelId__: "1"
           summary: >-
-            {{ $labels.accelerator }} busy percent KPI is absent for 30 minutes
+            {{ $labels.accelerator }} has reported no running-request count for 30 minutes
           description: >-
-            The serving lane has no accelerator:busy_percent:avg5m samples in the last 30 minutes.
+            The serving lane has no llm:requests_running samples in the last 30 minutes.
   - orgId: 1
     name: router-saturation
     folder: Alerting
