@@ -1,0 +1,104 @@
+# Grafana file-provisioned alert rules (unified alerting).
+# ansible-proxmox-apps copies this file into /var/lib/grafana/provisioning/alerting.
+#
+# Traefik counts every answer of every service behind it. A service fails when
+# more than 20 percent of its answers in five minutes are 5xx and there are at
+# least 50 of them; below 50 the query returns 0. Object storage is critical
+# because other services keep their data there. Each alert stays on for 24
+# hours, so bursts post once a day.
+apiVersion: 1
+groups:
+  - orgId: 1
+    name: service-server-errors
+    folder: Alerting
+    interval: 1m
+    rules:
+      - uid: object-storage-server-errors
+        title: Object storage refuses requests
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: victoriametrics
+            model:
+              expr: >-
+                (sum by (service) (increase(traefik_service_requests_total{service="s3@file", code=~"5.."}[5m])) >= bool 50)
+                * sum by (service) (increase(traefik_service_requests_total{service="s3@file", code=~"5.."}[5m]))
+                / clamp_min(sum by (service) (increase(traefik_service_requests_total{service="s3@file"}[5m])), 1)
+              instant: true
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 0
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: gt
+                    params:
+                      - 0.2
+              refId: B
+        for: 0s
+        keepFiringFor: 24h
+        noDataState: OK
+        execErrState: Error
+        labels:
+          severity: critical
+          repeat: 24h
+        annotations:
+          summary: >-
+            {{ $labels.service }} answered more than a fifth of its requests with a server error
+          description: >-
+            Traefik counted at least 50 answers with a 5xx code for this service, and they were more than a fifth of
+            all its answers. The alert stays on for 24 hours after the last such five minutes.
+          __dashboardUid__: telemetry-health
+          __panelId__: "1"
+      - uid: service-server-errors
+        title: Service behind the proxy fails requests
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: victoriametrics
+            model:
+              expr: >-
+                (sum by (service) (increase(traefik_service_requests_total{service!="s3@file", code=~"5.."}[5m])) >= bool 50)
+                * sum by (service) (increase(traefik_service_requests_total{service!="s3@file", code=~"5.."}[5m]))
+                / clamp_min(sum by (service) (increase(traefik_service_requests_total{service!="s3@file"}[5m])), 1)
+              instant: true
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 0
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: gt
+                    params:
+                      - 0.2
+              refId: B
+        for: 0s
+        keepFiringFor: 24h
+        noDataState: OK
+        execErrState: Error
+        labels:
+          severity: warning
+        annotations:
+          summary: >-
+            {{ $labels.service }} answered more than a fifth of its requests with a server error
+          description: >-
+            Traefik counted at least 50 answers with a 5xx code for this service, and they were more than a fifth of
+            all its answers. The alert stays on for 24 hours after the last such five minutes.
+          __dashboardUid__: telemetry-health
+          __panelId__: "1"
