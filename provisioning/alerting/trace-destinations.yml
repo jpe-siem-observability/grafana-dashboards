@@ -60,6 +60,7 @@ groups:
             destination name, the cribl_logstream_* metrics are missing. See
             /d/telemetry-health.
           __dashboardUid__: telemetry-health
+          __panelId__: "10"
       - uid: trace-destination-failing-a-day
         title: Trace destination not taking events for a day
         condition: B
@@ -108,3 +109,4 @@ groups:
             destination name, the cribl_logstream_* metrics are missing. See
             /d/telemetry-health.
           __dashboardUid__: telemetry-health
+          __panelId__: "10"
