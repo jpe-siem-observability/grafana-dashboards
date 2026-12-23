@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.66.0](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.65.0...v1.66.0) (2026-12-23)
+
+
+### Features
+
+* alert when a service behind the proxy fails its requests ([#270](https://github.com/jpe-siem-observability/grafana-dashboards/issues/270)) ([1b80257](https://github.com/jpe-siem-observability/grafana-dashboards/commit/1b80257ab2ed568f9fd22117b54faa19275d4251))
+
 ## [1.65.0](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.64.3...v1.65.0) (2026-12-23)
 
 
