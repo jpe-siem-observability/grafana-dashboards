@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.66.1](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.66.0...v1.66.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* **alerting:** alert on running requests instead of busy and memory percent ([#272](https://github.com/jpe-siem-observability/grafana-dashboards/issues/272)) ([42b839c](https://github.com/jpe-siem-observability/grafana-dashboards/commit/42b839ccdddbf7ceb2d48d30919353979144ff56))
+
 ## [1.66.0](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.65.0...v1.66.0) (2026-12-23)
 
 
