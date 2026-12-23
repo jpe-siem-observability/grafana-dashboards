@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.67.0](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.66.2...v1.67.0) (2026-12-23)
+
+
+### Features
+
+* **alerting:** alert on a dead internet line and on an outage ([#276](https://github.com/jpe-siem-observability/grafana-dashboards/issues/276)) ([7d1c9ea](https://github.com/jpe-siem-observability/grafana-dashboards/commit/7d1c9eae7a2f6ea6d7cd84c1a88ca0990dfb9337))
+
 ## [1.66.2](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.66.1...v1.66.2) (2026-12-23)
 
 
