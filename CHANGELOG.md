@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.64.3](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.64.2...v1.64.3) (2026-12-23)
+
+
+### Bug Fixes
+
+* watch the replica copies in both pools ([#266](https://github.com/jpe-siem-observability/grafana-dashboards/issues/266)) ([6b6a62f](https://github.com/jpe-siem-observability/grafana-dashboards/commit/6b6a62f46370e2f9be1d2d88467cd87f3aab58f1))
+
 ## [1.64.2](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.64.1...v1.64.2) (2026-12-22)
 
 
