@@ -13,7 +13,7 @@ PANEL_TITLE = "Prompt cache hit rate · 4h"
 PANEL_ID = 19
 DATASOURCE = {"type": "prometheus", "uid": "victoriametrics"}
 DASHBOARD = (
-    Path(__file__).resolve().parents[3] / "dashboards" / "local-llm-scoreboard.json"
+    Path(__file__).resolve().parents[3] / "dashboards" / "llm" / "local-llm-scoreboard.json"
 )
 ALERT_FILE = "accelerator-underutilized.yml"
 GROUP_NAME = "accelerator-prompt-cache"

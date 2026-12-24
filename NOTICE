@@ -4,9 +4,9 @@ LICENSE).
 The following files are vendored, unmodified, from a third-party project
 under its own license:
 
-  dashboards/hindsight-api-service.json
-  dashboards/hindsight-llm.json
-  dashboards/hindsight-operations.json
+  dashboards/hermes/hindsight-api-service.json
+  dashboards/hermes/hindsight-llm.json
+  dashboards/hermes/hindsight-operations.json
 
 Source: vectorize-io/hindsight (monitoring/grafana/dashboards/), MIT License.
 

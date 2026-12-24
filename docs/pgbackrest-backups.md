@@ -1,6 +1,6 @@
 # pgBackRest backups
 
-The [pgBackRest backups dashboard](../dashboards/pgbackrest-backups.json) shows
+The [pgBackRest backups dashboard](../dashboards/database/pgbackrest-backups.json) shows
 full backup age, newest backup age, the last backup error status, and newest
 backup age over time. Each panel groups its series by stanza.
 

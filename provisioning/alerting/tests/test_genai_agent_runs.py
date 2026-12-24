@@ -9,7 +9,7 @@ import pytest
 
 TAGS = ("agent", "tier", "privacy_class", "model", "accelerator")
 DASHBOARD = (
-    Path(__file__).resolve().parents[3] / "dashboards" / "litellm-genai-otel.json"
+    Path(__file__).resolve().parents[3] / "dashboards" / "llm" / "litellm-genai-otel.json"
 )
 
 

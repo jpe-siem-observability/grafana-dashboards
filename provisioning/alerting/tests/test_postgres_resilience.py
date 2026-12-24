@@ -40,7 +40,7 @@ def rules():
 
 @pytest.fixture(scope="module")
 def dashboard():
-    path = ALERTING.parents[1] / "dashboards" / "postgres-resilience.json"
+    path = ALERTING.parents[1] / "dashboards" / "database" / "postgres-resilience.json"
     return json.loads(path.read_text())
 
 

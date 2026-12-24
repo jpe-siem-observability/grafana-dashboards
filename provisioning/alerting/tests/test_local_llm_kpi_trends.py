@@ -14,17 +14,17 @@ LANE_MATCHER = 'accelerator=~"gpu-primary|gpu-secondary|mac-primary"'
 LANE_IDS = ("qwen3.5-9b-4080", "qwen3.5-9b", "qwen3.6-35b-a3b")
 DATASOURCE = {"type": "prometheus", "uid": "victoriametrics"}
 DASHBOARD = (
-    Path(__file__).resolve().parents[3] / "dashboards" / "local-llm-kpi-trends.json"
+    Path(__file__).resolve().parents[3] / "dashboards" / "llm" / "local-llm-kpi-trends.json"
 )
 CENTS_METER = (
-    Path(__file__).resolve().parents[3] / "dashboards" / "ai-cents-meter.json"
+    Path(__file__).resolve().parents[3] / "dashboards" / "llm" / "ai-cents-meter.json"
 )
 METRICS = (
     Path(__file__).resolve().parents[3] /
-    "dashboards" / "litellm-all-prometheus-metrics.json"
+    "dashboards" / "llm" / "litellm-all-prometheus-metrics.json"
 )
 SCOREBOARD = (
-    Path(__file__).resolve().parents[3] / "dashboards" / "local-llm-scoreboard.json"
+    Path(__file__).resolve().parents[3] / "dashboards" / "llm" / "local-llm-scoreboard.json"
 )
 HEALTH_CHECK = 'team!="litellm-internal-health-check"'
 DAILY_TITLES = (
@@ -74,7 +74,7 @@ def local_model_regex():
 ])
 def test_the_lane_dashboards_link_each_other_by_uid(uid, url):
     other = json.loads(
-        (Path(__file__).resolve().parents[3] / "dashboards" / f"{uid}.json").read_text()
+        next((Path(__file__).resolve().parents[3] / "dashboards").glob(f"*/{uid}.json")).read_text()
     )
     links = other["links"]
     assert len(links) == 1, f"The {uid} dashboard needs one dashboard link"

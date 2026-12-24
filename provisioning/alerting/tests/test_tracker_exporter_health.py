@@ -72,7 +72,7 @@ def test_tracker_exporter_rules_detect_only_the_expected_conditions():
 def test_tracker_exporter_dashboard_links_resolve_to_overview_panels():
     document = load_provisioning("tracker-exporter-health.yml")
     assert "telemetry-health" in dashboard_uids()
-    dashboard_path = ALERTING.parents[1] / "dashboards" / "telemetry-health.json"
+    dashboard_path = ALERTING.parents[1] / "dashboards" / "observability" / "telemetry-health.json"
     dashboard = json.loads(dashboard_path.read_text())
     panels = {str(panel["id"]): panel["title"] for panel in dashboard["panels"]}
     assert panels["1"] == "Target up ratio by job"

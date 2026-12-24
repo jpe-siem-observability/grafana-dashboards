@@ -19,5 +19,5 @@ def load_provisioning(filename):
 def dashboard_uids():
     return {
         json.loads(path.read_text())["uid"]
-        for path in (ALERTING.parents[1] / "dashboards").glob("*.json")
+        for path in (ALERTING.parents[1] / "dashboards").glob("*/*.json")
     }

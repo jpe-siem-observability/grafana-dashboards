@@ -12,10 +12,10 @@ LANE_MATCHER = 'accelerator=~"gpu-primary|gpu-secondary|mac-primary"'
 TOKEN_RATE_WINDOWS = ("1h", "4h", "12h", "24h")
 DATASOURCE = {"type": "prometheus", "uid": "victoriametrics"}
 DASHBOARD = (
-    Path(__file__).resolve().parents[3] / "dashboards" / "local-llm-scoreboard.json"
+    Path(__file__).resolve().parents[3] / "dashboards" / "llm" / "local-llm-scoreboard.json"
 )
 CENTS_METER = (
-    Path(__file__).resolve().parents[3] / "dashboards" / "ai-cents-meter.json"
+    Path(__file__).resolve().parents[3] / "dashboards" / "llm" / "ai-cents-meter.json"
 )
 
 

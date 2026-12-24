@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Validates every dashboards/*.json: must be valid JSON, and its top-level
+# Validates every dashboards/*/*.json: must be valid JSON, and its top-level
 # "uid" must equal its filename stem (the convention documented in
 # README.md). uid == filename also guarantees uid uniqueness, since two
 # files cannot share one name in the same directory.
@@ -9,7 +9,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 shopt -s nullglob
-files=(dashboards/*.json)
+files=(dashboards/*/*.json)
 
 if [ ${#files[@]} -eq 0 ]; then
   echo "no dashboard JSON files found under dashboards/" >&2

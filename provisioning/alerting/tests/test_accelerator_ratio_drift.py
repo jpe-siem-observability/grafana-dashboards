@@ -36,7 +36,7 @@ def recorded_ratio_series():
     """Every accelerator:*:ratio series the dashboards read."""
     return {
         name
-        for dashboard in sorted((ALERTING.parents[1] / "dashboards").glob("*.json"))
+        for dashboard in sorted((ALERTING.parents[1] / "dashboards").glob("*/*.json"))
         for name in re.findall(r"accelerator:[a-z_]+:ratio", dashboard.read_text())
     }
 

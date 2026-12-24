@@ -1,6 +1,6 @@
 # Hermes cron jobs
 
-The [Hermes cron jobs dashboard](../dashboards/hermes-cron-jobs.json) shows jobs with a recent delivered
+The [Hermes cron jobs dashboard](../dashboards/hermes/hermes-cron-jobs.json) shows jobs with a recent delivered
 or silent run, the 24-hour success rate by agent, run outcomes over time, and jobs that failed
 without a delivered or silent run in six hours.
 

@@ -76,7 +76,7 @@ WARNING_KPI_ANNOTATIONS = {
 
 
 def load_dashboard(uid):
-    return json.loads((ALERTING.parents[1] / "dashboards" / f"{uid}.json").read_text())
+    return json.loads(next((ALERTING.parents[1] / "dashboards").glob(f"*/{uid}.json")).read_text())
 
 
 @pytest.fixture(scope="module")
@@ -375,7 +375,7 @@ def test_router_uses_dashboard_status_label_and_native_threshold_input(rules):
         'sum(rate(litellm_proxy_total_requests_metric_total{status_code="429"}[5m]))'
         ' or (0 * sum(rate(litellm_proxy_total_requests_metric_total[5m])))'
     )
-    dashboard = (ALERTING.parents[1] / "dashboards" / "litellm-all-prometheus-metrics.json").read_text()
+    dashboard = (ALERTING.parents[1] / "dashboards" / "llm" / "litellm-all-prometheus-metrics.json").read_text()
     assert "litellm_proxy_total_requests_metric_total" in dashboard
     assert "by (status_code)" in dashboard
     evaluator = threshold["model"]["conditions"][0]["evaluator"]

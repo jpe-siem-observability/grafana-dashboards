@@ -19,7 +19,7 @@ def load_provisioning(filename):
 
 
 def load_dashboard(uid):
-    return json.loads((ALERTING.parents[1] / "dashboards" / f"{uid}.json").read_text())
+    return json.loads(next((ALERTING.parents[1] / "dashboards").glob(f"*/{uid}.json")).read_text())
 
 
 @pytest.fixture(scope="module")

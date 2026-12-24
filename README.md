@@ -36,50 +36,50 @@ root route, grouped per rule and sent as one webhook payload.
 
 | File | `uid` (must equal the filename stem) |
 | --- | --- |
-| `dashboards/ai-agent-traffic.json` | `ai-agent-traffic` |
-| `dashboards/ai-cents-meter.json` | `ai-cents-meter` |
-| `dashboards/ai-token-offload.json` | `ai-token-offload` |
-| `dashboards/ai-token-flow.json` | `ai-token-flow` |
-| `dashboards/ai-usage.json` | `ai-usage` |
-| `dashboards/claude-code-metrics.json` | `claude-code-metrics` |
-| `dashboards/claude-cache-economics.json` | `claude-cache-economics` |
-| `dashboards/claude-context-bloat.json` | `claude-context-bloat` |
-| `dashboards/claude-subagents-tools.json` | `claude-subagents-tools` |
-| `dashboards/claude-subscription-burn.json` | `claude-subscription-burn` |
-| `dashboards/disk-io-top-writers.json` | `disk-io-top-writers` |
-| `dashboards/hindsight-api-service.json` | `hindsight-api-service` |
-| `dashboards/hindsight-llm.json` | `hindsight-llm` |
-| `dashboards/hindsight-operations.json` | `hindsight-operations` |
-| `dashboards/github-ci-runners.json` | `github-ci-runners` |
-| `dashboards/gpu-hardware.json` | `gpu-hardware` |
-| `dashboards/gpu-wall-polystat.json` | `gpu-wall-polystat` |
+| `dashboards/agents/ai-agent-traffic.json` | `ai-agent-traffic` |
+| `dashboards/llm/ai-cents-meter.json` | `ai-cents-meter` |
+| `dashboards/llm/ai-token-offload.json` | `ai-token-offload` |
+| `dashboards/llm/ai-token-flow.json` | `ai-token-flow` |
+| `dashboards/llm/ai-usage.json` | `ai-usage` |
+| `dashboards/agents/claude-code-metrics.json` | `claude-code-metrics` |
+| `dashboards/agents/claude-cache-economics.json` | `claude-cache-economics` |
+| `dashboards/agents/claude-context-bloat.json` | `claude-context-bloat` |
+| `dashboards/agents/claude-subagents-tools.json` | `claude-subagents-tools` |
+| `dashboards/agents/claude-subscription-burn.json` | `claude-subscription-burn` |
+| `dashboards/proxmox/disk-io-top-writers.json` | `disk-io-top-writers` |
+| `dashboards/hermes/hindsight-api-service.json` | `hindsight-api-service` |
+| `dashboards/hermes/hindsight-llm.json` | `hindsight-llm` |
+| `dashboards/hermes/hindsight-operations.json` | `hindsight-operations` |
+| `dashboards/cicd/github-ci-runners.json` | `github-ci-runners` |
+| `dashboards/llm/gpu-hardware.json` | `gpu-hardware` |
+| `dashboards/llm/gpu-wall-polystat.json` | `gpu-wall-polystat` |
 | [LiteLLM metrics][all-metrics] | `litellm-all-prometheus-metrics` |
-| `dashboards/litellm-genai-otel.json` | `litellm-genai-otel` |
-| `dashboards/litellm-prod-v2.json` | `litellm-prod-v2` |
-| `dashboards/llm-serving-4080.json` | `llm-serving-4080` |
-| `dashboards/model-residency-memory.json` | `model-residency-memory` |
-| `dashboards/model-serving-slot-utilization.json` | `model-serving-slot-utilization` |
+| `dashboards/llm/litellm-genai-otel.json` | `litellm-genai-otel` |
+| `dashboards/llm/litellm-prod-v2.json` | `litellm-prod-v2` |
+| `dashboards/llm/llm-serving-4080.json` | `llm-serving-4080` |
+| `dashboards/llm/model-residency-memory.json` | `model-residency-memory` |
+| `dashboards/llm/model-serving-slot-utilization.json` | `model-serving-slot-utilization` |
 | [llm-serving-benchmarks.json][bench] | `llm-serving-benchmarks` |
 | [Local inference load proof][load-proof] | `local-inference-load-proof` |
-| `dashboards/local-llm-kpi-trends.json` | `local-llm-kpi-trends` |
-| `dashboards/local-llm-scoreboard.json` | `local-llm-scoreboard` |
-| `dashboards/local-llm-utilisation.json` | `local-llm-utilisation` |
-| `dashboards/homelab-overview.json` | `homelab-overview` |
-| `dashboards/storage-capacity.json` | `storage-capacity` |
-| `dashboards/macos-ui-stalls.json` | `macos-ui-stalls` |
+| `dashboards/llm/local-llm-kpi-trends.json` | `local-llm-kpi-trends` |
+| `dashboards/llm/local-llm-scoreboard.json` | `local-llm-scoreboard` |
+| `dashboards/llm/local-llm-utilisation.json` | `local-llm-utilisation` |
+| `dashboards/observability/homelab-overview.json` | `homelab-overview` |
+| `dashboards/storage/storage-capacity.json` | `storage-capacity` |
+| `dashboards/workstation/macos-ui-stalls.json` | `macos-ui-stalls` |
 | [Model picker][model-picker] | `model-quality-speed-cost` |
 | [Hermes cron jobs][hermes-cron-jobs] | `hermes-cron-jobs` |
-| `dashboards/pgbackrest-backups.json` ([dashboard guide][pgbackrest-backups]) | `pgbackrest-backups` |
-| `dashboards/postgres-resilience.json` | `postgres-resilience` |
-| `dashboards/telemetry-health.json` | `telemetry-health` |
+| `dashboards/database/pgbackrest-backups.json` ([dashboard guide][pgbackrest-backups]) | `pgbackrest-backups` |
+| `dashboards/database/postgres-resilience.json` | `postgres-resilience` |
+| `dashboards/observability/telemetry-health.json` | `telemetry-health` |
 
-[model-picker]: dashboards/model-quality-speed-cost.json
-[all-metrics]: dashboards/litellm-all-prometheus-metrics.json
+[model-picker]: dashboards/llm/model-quality-speed-cost.json
+[all-metrics]: dashboards/llm/litellm-all-prometheus-metrics.json
 [hermes-cron-jobs]: docs/hermes-cron-jobs.md
 [pgbackrest-backups]: docs/pgbackrest-backups.md
 
-[bench]: dashboards/llm-serving-benchmarks.json
-[load-proof]: dashboards/local-inference-load-proof.json
+[bench]: dashboards/llm/llm-serving-benchmarks.json
+[load-proof]: dashboards/llm/local-inference-load-proof.json
 
 Local inference load proof combines slot duty per accelerator, request and
 failure totals by consuming key, agent queue share at or under 1 second with
