@@ -1,0 +1,89 @@
+# Grafana file-provisioned alert rules (unified alerting).
+# Databases, queues and fresh logs belong on solid state disks. Warnings repeat once a day.
+apiVersion: 1
+groups:
+  - orgId: 1
+    name: hard-drive-pools
+    folder: Alerting
+    interval: 30m
+    rules:
+      - uid: hard-drive-pool-guest-writes
+        title: Guest writes more than 20 GB a day to a hard drive pool
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 86400
+              to: 0
+            datasourceUid: victoriametrics
+            model:
+              expr: >-
+                sum by (instance, zpool, vmid) (label_replace(increase(node_zfs_zpool_dataset_nwritten{zpool=~"bulk.*",dataset=~".*(vm|subvol)-[0-9]+-disk-[0-9]+"}[24h]), "vmid", "$1", "dataset", ".*(?:vm|subvol)-([0-9]+)-disk-[0-9]+"))
+              instant: true
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 0
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: gt
+                    params:
+                      - 20000000000
+              refId: B
+        for: 1h
+        noDataState: OK
+        execErrState: Error
+        labels:
+          severity: warning
+        annotations:
+          summary: >-
+            Guest {{ $labels.vmid }} on {{ $labels.instance }} wrote {{ $values.A.Value | humanize1024 }}B to {{ $labels.zpool }} in 24 hours
+          description: >-
+            One guest writes more than 20 GB a day to a pool of hard drives. Move its data to solid state disks or reduce what it writes. See /d/disk-io-top-writers.
+          __dashboardUid__: disk-io-top-writers
+          __panelId__: "7"
+      - uid: hard-drive-pool-busy
+        title: Hard drive pool over 50 percent busy for 6 hours
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 21600
+              to: 0
+            datasourceUid: victoriametrics
+            model:
+              expr: >-
+                avg by (instance) (rate(node_disk_io_time_seconds_total[6h]) and on (instance, device) node_disk_info{rotational="1"})
+              instant: true
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 0
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: gt
+                    params:
+                      - 0.5
+              refId: B
+        for: 30m
+        noDataState: OK
+        execErrState: Error
+        labels:
+          severity: warning
+        annotations:
+          summary: >-
+            Hard drives of {{ $labels.instance }} were {{ $values.A.Value | humanizePercentage }} busy over 6 hours
+          description: >-
+            The hard drives of this host were busy more than half of the time, averaged over 6 hours. See /d/disk-io-top-writers.
+          __dashboardUid__: disk-io-top-writers
+          __panelId__: "6"
