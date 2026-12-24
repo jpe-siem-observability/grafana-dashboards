@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.69.0](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.68.0...v1.69.0) (2026-12-24)
+
+
+### Features
+
+* **alerting:** send the home safety alarms to the critical channel ([#282](https://github.com/jpe-siem-observability/grafana-dashboards/issues/282)) ([eca5deb](https://github.com/jpe-siem-observability/grafana-dashboards/commit/eca5debd64e98f2be0e8cdd040771845957064f3))
+
 ## [1.68.0](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.67.1...v1.68.0) (2026-12-24)
 
 
