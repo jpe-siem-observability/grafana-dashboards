@@ -1,0 +1,50 @@
+# Grafana file-provisioned alert rules (unified alerting): smoke, carbon monoxide, water and freezer.
+# Home Assistant decides when an alarm is on, quiet hours included, and alerts the phones itself.
+# This rule brings the same alarms to the critical channel.
+apiVersion: 1
+groups:
+  - orgId: 1
+    name: home-safety
+    folder: Alerting
+    interval: 1m
+    rules:
+      - uid: home-safety-alarm
+        title: A safety alarm at home is on
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: victoriametrics
+            model:
+              expr: >-
+                max by (entity, friendly_name) (homeassistant_binary_sensor_state{entity=~"binary_sensor[.]home_(smoke|carbon_monoxide|water|freezer)_alarm"})
+              instant: true
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 0
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: gt
+                    params:
+                      - 0
+              refId: B
+        for: 0s
+        # safety-sensor-silent reports sensors that stop reporting.
+        noDataState: OK
+        execErrState: Error
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.friendly_name }} is on"
+          description: >-
+            Home Assistant has alerted the phones. Its alarm sensor names the devices that found the problem.
+          __dashboardUid__: telemetry-health
+          __panelId__: "1"
