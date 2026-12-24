@@ -293,17 +293,17 @@ func TestSlackTitleAndTextUseCompactGroupedAlerts(t *testing.T) {
 			wantText:  "guest-1\nguest-2\n<https://example.test/resolved-dashboard|Open>",
 		},
 		{
-			name: "one resolved alert keeps the detailed line",
+			name: "one resolved alert shows its host without the fault text",
 			message: notification{
 				Alerts: alertList{Resolved: []alert{{
 					Labels:       map[string]string{"guest": "guest-1"},
-					Annotations:  map[string]string{"summary": "Queue recovered"},
+					Annotations:  map[string]string{"summary": "The queue is full."},
 					GeneratorURL: "https://example.test/recovered-generator",
 				}}},
 				CommonLabels: map[string]string{"alertname": "Queue pressure"},
 			},
 			wantTitle: "🟢 Queue pressure · 1 recovered",
-			wantText:  "• guest-1 — Queue recovered\n<https://example.test/recovered-generator|Open>",
+			wantText:  "guest-1\n<https://example.test/recovered-generator|Open>",
 		},
 		{
 			name: "short annotations appear after grouped hosts",
