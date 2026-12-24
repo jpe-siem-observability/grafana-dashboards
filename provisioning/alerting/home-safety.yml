@@ -37,7 +37,7 @@ groups:
                       - 0
               refId: B
         for: 0s
-        # safety-sensor-silent reports sensors that stop reporting.
+        # home-safety-readings-missing reports an alarm that has no reading.
         noDataState: OK
         execErrState: Error
         labels:
@@ -46,5 +46,53 @@ groups:
           summary: "{{ $labels.friendly_name }} is on"
           description: >-
             Home Assistant has alerted the phones. Its alarm sensor names the devices that found the problem.
+          __dashboardUid__: telemetry-health
+          __panelId__: "1"
+      - uid: home-safety-readings-missing
+        title: Home safety readings are missing
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 14400
+              to: 0
+            datasourceUid: victoriametrics
+            model:
+              # A failed or missing scrape leaves no readings, and so does an alarm that is unavailable
+              # or does not exist. Each arm returns its entity, so the message names what is missing.
+              expr: >-
+                absent_over_time(homeassistant_binary_sensor_state{entity="binary_sensor.home_smoke_alarm"}[4h])
+                or absent_over_time(homeassistant_binary_sensor_state{entity="binary_sensor.home_carbon_monoxide_alarm"}[4h])
+                or absent_over_time(homeassistant_binary_sensor_state{entity="binary_sensor.home_water_alarm"}[4h])
+                or absent_over_time(homeassistant_binary_sensor_state{entity="binary_sensor.home_freezer_alarm"}[4h])
+              instant: true
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 0
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: gt
+                    params:
+                      - 0
+              refId: B
+        for: 0s
+        # The query returns only missing readings, so no series means that all four arrive.
+        noDataState: OK
+        execErrState: Error
+        labels:
+          severity: critical
+          repeat: 24h
+        annotations:
+          summary: "No reading of {{ $labels.entity }} for 4 hours"
+          description: >-
+            This channel can't report that alarm until its readings arrive. The phone alerts come from
+            Home Assistant itself. Check that Home Assistant runs, that its metrics page answers and
+            that the alarm sensor is available.
           __dashboardUid__: telemetry-health
           __panelId__: "1"
