@@ -293,17 +293,57 @@ func TestSlackTitleAndTextUseCompactGroupedAlerts(t *testing.T) {
 			wantText:  "guest-1\nguest-2\n<https://example.test/resolved-dashboard|Open>",
 		},
 		{
-			name: "one resolved alert keeps the detailed line",
+			name: "one resolved alert shows its host without the fault text",
 			message: notification{
 				Alerts: alertList{Resolved: []alert{{
 					Labels:       map[string]string{"guest": "guest-1"},
-					Annotations:  map[string]string{"summary": "Queue recovered"},
+					Annotations:  map[string]string{"summary": "The queue is full."},
 					GeneratorURL: "https://example.test/recovered-generator",
 				}}},
 				CommonLabels: map[string]string{"alertname": "Queue pressure"},
 			},
 			wantTitle: "🟢 Queue pressure · 1 recovered",
-			wantText:  "• guest-1 — Queue recovered\n<https://example.test/recovered-generator|Open>",
+			wantText:  "guest-1\n<https://example.test/recovered-generator|Open>",
+		},
+		{
+			name: "one failed check shows its rule name without the error text",
+			message: notification{
+				Alerts: alertList{Firing: []alert{{
+					Labels:       map[string]string{"rulename": "Backup age", "ref_id": "A"},
+					Annotations:  map[string]string{"summary": "query failed"},
+					GeneratorURL: "https://example.test/check",
+				}}},
+				CommonLabels: map[string]string{"alertname": "DatasourceError"},
+			},
+			wantTitle: "🔴 Check failed · 1",
+			wantText:  "• Backup age\n<https://example.test/check|Open>",
+		},
+		{
+			name: "recovered checks without data show their rule names only",
+			message: notification{
+				Alerts: alertList{Resolved: []alert{
+					{Labels: map[string]string{"rulename": "Backup age", "ref_id": "A"}, GeneratorURL: "https://example.test/check"},
+					{Labels: map[string]string{"rulename": "Queue length", "ref_id": "B"}},
+				}},
+				CommonLabels: map[string]string{"alertname": "DatasourceNoData"},
+			},
+			wantTitle: "🟢 Check without data · 2 recovered",
+			wantText:  "Backup age\nQueue length\n<https://example.test/check|Open>",
+		},
+		{
+			name: "one firing alert without a host keeps its text beside a recovered one",
+			message: notification{
+				Alerts: alertList{
+					Firing: []alert{{
+						Annotations:  map[string]string{"summary": "No backup today."},
+						GeneratorURL: "https://example.test/backup",
+					}},
+					Resolved: []alert{{Labels: map[string]string{"guest": "guest-1"}}},
+				},
+				CommonLabels: map[string]string{"alertname": "Backup"},
+			},
+			wantTitle: "🔴 Backup · 1",
+			wantText:  "No backup today.\n🟢 recovered:\nguest-1\n<https://example.test/backup|Open>",
 		},
 		{
 			name: "short annotations appear after grouped hosts",
