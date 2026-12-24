@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.67.1](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.67.0...v1.67.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* **alerting:** no empty bullets or repeated fault text in critical alerts ([#278](https://github.com/jpe-siem-observability/grafana-dashboards/issues/278)) ([8f6f37c](https://github.com/jpe-siem-observability/grafana-dashboards/commit/8f6f37caddb67ef3de7edeffa60eb9e2fbbce9a1))
+
 ## [1.67.0](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.66.2...v1.67.0) (2026-12-23)
 
 
