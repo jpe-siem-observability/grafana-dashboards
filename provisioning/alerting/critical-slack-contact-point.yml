@@ -93,7 +93,7 @@ templates:
       {{- /* Single firing alerts keep detail; grouped and recovered alerts show one line per alert and one group link. */ -}}
       {{ define "homelab.slack.text" -}}
       {{- if .Alerts.Firing -}}
-      {{- if and (eq (len .Alerts.Firing) 1) (not .Alerts.Resolved) -}}
+      {{- if eq (len .Alerts.Firing) 1 -}}
       {{- range .Alerts.Firing -}}{{ template "homelab.line" . }}{{- end -}}
       {{- else -}}
       {{- template "homelab.hosts" .Alerts.Firing -}}
