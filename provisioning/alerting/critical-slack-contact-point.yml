@@ -30,9 +30,10 @@ templates:
       {{- end -}}
       {{- end -}}
 
-      {{- /* Guest label, nodename, or short instance name; append the Proxmox node when present. */ -}}
+      {{- /* Rule name of a failed check, guest label, nodename, or short instance name; append the Proxmox node when present. */ -}}
       {{ define "homelab.host" -}}
-      {{- if .Labels.guest -}}{{ .Labels.guest }}
+      {{- if .Labels.rulename -}}{{ .Labels.rulename }}
+      {{- else if .Labels.guest -}}{{ .Labels.guest }}
       {{- else if .Labels.nodename -}}{{ .Labels.nodename }}
       {{- else if match "^((25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])[.]){3}(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])(:[0-9]+)?\\z" .Labels.instance -}}{{ reReplaceAll ":[0-9]+" "" .Labels.instance }}
       {{- else -}}{{ reReplaceAll "[.:].*" "" .Labels.instance }}
@@ -42,7 +43,13 @@ templates:
 
       {{- /* shortcut: a value of exactly 0 is not shown, because .Values returns 0 for a missing key; show zeros if a rule needs them. */ -}}
       {{ define "homelab.line" -}}
-      • {{ template "homelab.host" . }}{{ with .Annotations.summary }} — {{ . }}{{ end }}{{ with .Values.A }} ({{ template "homelab.num" . }}){{ end }}
+      {{- if .Labels.rulename -}}• {{ template "homelab.host" . }}
+      {{- else -}}
+      {{- if or .Labels.guest .Labels.nodename .Labels.instance .Labels.pve_node -}}• {{ template "homelab.host" . }}{{ with .Annotations.summary }} — {{ . }}{{ end }}
+      {{- else -}}{{ .Annotations.summary }}
+      {{- end -}}
+      {{- with .Values.A }} ({{ template "homelab.num" . }}){{ end -}}
+      {{- end -}}
       {{- end -}}
 
       {{- /* Show one alert per line with short annotations and labels that differ across the group. */ -}}
@@ -59,7 +66,7 @@ templates:
       {{- range $alerts -}}
       {{- if ne $value (index .Labels $key) -}}{{- $labelDiffers = true -}}{{- end -}}
       {{- end -}}
-      {{- if and $labelDiffers (eq $short $value) (not (or (eq $key "guest") (eq $key "nodename") (eq $key "instance") (eq $key "pve_node"))) -}}{{- $shortIsDifferentLabel = true -}}{{- end -}}
+      {{- if and $labelDiffers (eq $short $value) (not (or (eq $key "guest") (eq $key "nodename") (eq $key "instance") (eq $key "pve_node") (eq $key "rulename") (eq $key "ref_id"))) -}}{{- $shortIsDifferentLabel = true -}}{{- end -}}
       {{- end -}}
       {{- if and $short (not $shortIsDifferentLabel) }} · {{ $short }}{{ end -}}
       {{- range $key, $value := $alert.Labels -}}
@@ -67,7 +74,7 @@ templates:
       {{- range $alerts -}}
       {{- if ne $value (index .Labels $key) -}}{{- $labelDiffers = true -}}{{- end -}}
       {{- end -}}
-      {{- if and $labelDiffers (or (ne $value $short) $shortIsDifferentLabel) (not (or (eq $key "guest") (eq $key "nodename") (eq $key "instance") (eq $key "pve_node"))) }} · {{ $key }}={{ $value }}{{ end -}}
+      {{- if and $labelDiffers (or (ne $value $short) $shortIsDifferentLabel) (not (or (eq $key "guest") (eq $key "nodename") (eq $key "instance") (eq $key "pve_node") (eq $key "rulename") (eq $key "ref_id"))) }} · {{ $key }}={{ $value }}{{ end -}}
       {{- end -}}
       {{- end -}}
       {{- end -}}
@@ -79,11 +86,11 @@ templates:
 
       {{- /* Firing alerts take precedence; recovered alerts supply the count when none fire. */ -}}
       {{ define "homelab.slack.title" -}}
-      {{- if .Alerts.Firing -}}🔴 {{ .CommonLabels.alertname }} · {{ len .Alerts.Firing }}
-      {{- else if .Alerts.Resolved -}}🟢 {{ .CommonLabels.alertname }} · {{ len .Alerts.Resolved }} recovered{{- end -}}
+      {{- if .Alerts.Firing -}}🔴 {{ if eq .CommonLabels.alertname "DatasourceError" }}Check failed{{ else if eq .CommonLabels.alertname "DatasourceNoData" }}Check without data{{ else }}{{ .CommonLabels.alertname }}{{ end }} · {{ len .Alerts.Firing }}
+      {{- else if .Alerts.Resolved -}}🟢 {{ if eq .CommonLabels.alertname "DatasourceError" }}Check failed{{ else if eq .CommonLabels.alertname "DatasourceNoData" }}Check without data{{ else }}{{ .CommonLabels.alertname }}{{ end }} · {{ len .Alerts.Resolved }} recovered{{- end -}}
       {{- end -}}
 
-      {{- /* Single alerts keep detail; grouped alerts show one line per alert and one group link. */ -}}
+      {{- /* Single firing alerts keep detail; grouped and recovered alerts show one line per alert and one group link. */ -}}
       {{ define "homelab.slack.text" -}}
       {{- if .Alerts.Firing -}}
       {{- if and (eq (len .Alerts.Firing) 1) (not .Alerts.Resolved) -}}
@@ -92,11 +99,7 @@ templates:
       {{- template "homelab.hosts" .Alerts.Firing -}}
       {{- end -}}
       {{- else if .Alerts.Resolved -}}
-      {{- if eq (len .Alerts.Resolved) 1 -}}
-      {{- range .Alerts.Resolved -}}{{ template "homelab.line" . }}{{- end -}}
-      {{- else -}}
       {{- template "homelab.hosts" .Alerts.Resolved -}}
-      {{- end -}}
       {{- end -}}
       {{- if and .Alerts.Firing .Alerts.Resolved -}}
       {{ "\n🟢 recovered:\n" }}

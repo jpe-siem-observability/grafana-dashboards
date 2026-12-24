@@ -47,6 +47,16 @@ def test_critical_slack_receivers_reference_shared_title_and_text_templates():
         assert settings["text"] == '{{ template "homelab.slack.text" . }}'
 
 
+def test_shared_template_never_prints_ref_id_and_recovers_without_detail_lines():
+    provisioning = load_provisioning("critical-slack-contact-point.yml")
+    template = provisioning["templates"][0]["template"]
+
+    assert template.count('(eq $key "ref_id")') == 2
+
+    slack_text = template.split('{{ define "homelab.slack.text" -}}')[1]
+    assert "range .Alerts.Resolved" not in slack_text
+
+
 def route_with_severity_matcher(routes, severity):
     matches = [
         (route, matcher)
