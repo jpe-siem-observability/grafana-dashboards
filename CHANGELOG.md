@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.68.0](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.67.1...v1.68.0) (2026-12-24)
+
+
+### Features
+
+* **alerting:** warn about writes and load on hard drive pools ([#280](https://github.com/jpe-siem-observability/grafana-dashboards/issues/280)) ([b8f37ee](https://github.com/jpe-siem-observability/grafana-dashboards/commit/b8f37ee3d52ce0ad39ab173895f39361a5a80f9e))
+
 ## [1.67.1](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.67.0...v1.67.1) (2026-12-24)
 
 
