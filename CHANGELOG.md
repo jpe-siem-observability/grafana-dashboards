@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.70.0](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.69.0...v1.70.0) (2026-12-24)
+
+
+### Features
+
+* **alerting:** report missing home safety readings ([#284](https://github.com/jpe-siem-observability/grafana-dashboards/issues/284)) ([7ce3e9c](https://github.com/jpe-siem-observability/grafana-dashboards/commit/7ce3e9ce230609b8873c1d3c562c942e543c02d0))
+
 ## [1.69.0](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.68.0...v1.69.0) (2026-12-24)
 
 
