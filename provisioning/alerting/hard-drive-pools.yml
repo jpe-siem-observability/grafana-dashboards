@@ -58,7 +58,7 @@ groups:
             datasourceUid: victoriametrics
             model:
               expr: >-
-                avg by (instance) (rate(node_disk_io_time_seconds_total[6h]) and on (instance, device) node_disk_info{rotational="1"})
+                max by (instance) (rate(node_disk_io_time_seconds_total[6h]) and on (instance, device) node_disk_info{rotational="1"})
               instant: true
               refId: A
           - refId: B
@@ -82,8 +82,8 @@ groups:
           severity: warning
         annotations:
           summary: >-
-            Hard drives of {{ $labels.instance }} were {{ $values.A.Value | humanizePercentage }} busy over 6 hours
+            The busiest hard drive of {{ $labels.instance }} was {{ $values.A.Value | humanizePercentage }} busy over 6 hours
           description: >-
-            The hard drives of this host were busy more than half of the time, averaged over 6 hours. See /d/disk-io-top-writers.
+            One hard drive of this host was busy more than half of the time over 6 hours. See /d/disk-io-top-writers.
           __dashboardUid__: disk-io-top-writers
           __panelId__: "6"
