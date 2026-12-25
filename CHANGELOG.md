@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.71.1](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.71.0...v1.71.1) (2026-12-25)
+
+
+### Bug Fixes
+
+* **alerting:** tell an old backup from an unmeasured one ([#288](https://github.com/jpe-siem-observability/grafana-dashboards/issues/288)) ([d8a99fb](https://github.com/jpe-siem-observability/grafana-dashboards/commit/d8a99fbbe2cb43d2e92e8a3de26b340ba2615d32))
+
 ## [1.71.0](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.70.0...v1.71.0) (2026-12-25)
 
 
