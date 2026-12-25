@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.71.0](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.70.0...v1.71.0) (2026-12-25)
+
+
+### Features
+
+* warn when a safety sensor is silent for a day ([#258](https://github.com/jpe-siem-observability/grafana-dashboards/issues/258)) ([46690a2](https://github.com/jpe-siem-observability/grafana-dashboards/commit/46690a25a7c1ddcf963ffa068266e5c93c70b81c))
+
 ## [1.70.0](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.69.0...v1.70.0) (2026-12-24)
 
 
