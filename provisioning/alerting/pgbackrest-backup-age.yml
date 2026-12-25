@@ -65,12 +65,11 @@ groups:
           __dashboardUid__: pgbackrest-backups
           __panelId__: "2"
           summary: >-
-            Newest pgBackRest backup of {{ $labels.guest }} is older than 36 hours or not measured.
+            Newest pgBackRest backup of {{ $labels.guest }} is older than 36 hours.
           description: >-
             Each database primary reports the age of its newest backup in each
             repository (1 is local, 2 is offsite). The alert fires above 36
-            hours, and also when a scraped host delivers no backup metric.
-            Repository: {{ with index $labels "repo_key" }}{{ . }}{{ else }}none measured{{ end }}. See /d/pgbackrest-backups.
+            hours. Repository: {{ index $labels "repo_key" }}. See /d/pgbackrest-backups.
         data:
           - refId: A
             relativeTimeRange:
@@ -79,11 +78,48 @@ groups:
             datasourceUid: victoriametrics
             model:
               editorMode: code
-              # The second arm covers a host whose exporter is down: it has an
-              # up series and no backup age.
               expr: >-
                 min by (guest, repo_key) (pgbackrest_backup_repo_since_last_completion_seconds) > bool 129600
-                or
+              instant: true
+              range: false
+              refId: A
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: gt
+                    params:
+                      - 0
+              refId: B
+        noDataState: Alerting
+        execErrState: Alerting
+      - uid: pgbackrest-backup-not-measured
+        title: pgBackRest backup age not measured
+        condition: B
+        for: 15m
+        labels:
+          severity: critical
+          repeat: 24h
+        annotations:
+          __dashboardUid__: pgbackrest-backups
+          __panelId__: "2"
+          summary: >-
+            The pgBackRest exporter of {{ $labels.guest }} does not answer, so the age of its backups is unknown.
+          description: >-
+            The backups may be fine. Check the newest backup on the host with
+            `pgbackrest info`, then the exporter. See /d/pgbackrest-backups.
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 900
+              to: 0
+            datasourceUid: victoriametrics
+            model:
+              editorMode: code
+              expr: >-
                 max by (guest) (up{job="pgbackrest_exporter"}) == bool 0
               instant: true
               range: false
