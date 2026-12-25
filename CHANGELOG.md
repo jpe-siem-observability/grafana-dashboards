@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.72.1](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.72.0...v1.72.1) (2026-12-25)
+
+
+### Bug Fixes
+
+* **dashboards:** keep a subscription reading until its window resets ([#292](https://github.com/jpe-siem-observability/grafana-dashboards/issues/292)) ([5c2a2a3](https://github.com/jpe-siem-observability/grafana-dashboards/commit/5c2a2a3855aa5c8cc48d021830690a216382ff64))
+
 ## [1.72.0](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.71.1...v1.72.0) (2026-12-25)
 
 
