@@ -986,7 +986,7 @@
           "id": 19,
           "type": "timeseries",
           "title": "Subscription use by window",
-          "description": "Percent used of each subscription window (agent_quota_used_percent). A reading is held for one day. The dashed line is the alert limit.",
+          "description": "Percent used of each subscription window (agent_quota_used_percent). A reading is held until its window resets, for seven days at most. The dashed line is the alert limit.",
           "datasource": {
             "type": "prometheus",
             "uid": "victoriametrics"
@@ -1004,7 +1004,7 @@
                 "uid": "victoriametrics"
               },
               "editorMode": "code",
-              "expr": "max by (executor, window) (last_over_time(agent_quota_used_percent[1d]))",
+              "expr": "max by (executor, window) (last_over_time(agent_quota_used_percent[7d]) unless last_over_time(agent_quota_reset_timestamp_seconds[7d]) < time())",
               "legendFormat": "{{executor}} {{window}}",
               "range": true,
               "instant": false,
