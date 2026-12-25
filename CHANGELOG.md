@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.72.0](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.71.1...v1.72.0) (2026-12-25)
+
+
+### Features
+
+* **dashboards:** show agent efficiency beside its alert limits ([#290](https://github.com/jpe-siem-observability/grafana-dashboards/issues/290)) ([0bdf600](https://github.com/jpe-siem-observability/grafana-dashboards/commit/0bdf600df9b3f85bd2b450b9553650301f18849f))
+
 ## [1.71.1](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.71.0...v1.71.1) (2026-12-25)
 
 
