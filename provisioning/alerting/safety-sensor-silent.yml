@@ -17,12 +17,11 @@ groups:
               to: 0
             datasourceUid: victoriametrics
             model:
-              # Three ways to be silent: unavailable all day, last contact over a day ago,
-              # or no reading from Home Assistant at all.
+              # Two ways to be silent: unavailable all day, or last contact over a day ago.
+              # home-safety-readings-missing reports when Home Assistant itself sends nothing.
               expr: >-
                 (1 - max by (entity, friendly_name) (max_over_time(homeassistant_entity_available[24h]))) > 0
                 or (time() - max by (entity, friendly_name) (max_over_time(homeassistant_sensor_timestamp_seconds{entity=~"sensor[.].+_last_seen.*"}[24h]))) > 86400
-                or absent_over_time(homeassistant_entity_available[24h])
               instant: true
               refId: A
           - refId: B
@@ -48,8 +47,7 @@ groups:
           ntfy: "true"
         annotations:
           summary: >-
-            {{ if $labels.friendly_name }}{{ $labels.friendly_name }}{{ else }}Every safety sensor in Home Assistant{{ end }}
-            has reported nothing for 24 hours
+            {{ $labels.friendly_name }} has reported nothing for 24 hours
           description: >-
             A leak, radon or smoke problem there would go unnoticed. Check the device's battery, power
             and connection.
