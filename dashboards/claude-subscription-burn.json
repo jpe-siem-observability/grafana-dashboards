@@ -972,6 +972,414 @@
       }
     },
     {
+      "id": 32,
+      "type": "row",
+      "title": "Our own models",
+      "description": "Duty and waiting requests for each serving lane, in the fixed lane order.",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 20,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "id": 33,
+      "type": "stat",
+      "title": "Duty last hour per lane",
+      "description": "Average duty cycle during the last hour, shown as a percentage. Missing lane samples remain no data.",
+      "datasource": "$datasource",
+      "gridPos": {
+        "x": 0,
+        "y": 21,
+        "w": 12,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": "$datasource",
+          "editorMode": "code",
+          "expr": "100 * avg_over_time(accelerator:slot_duty_cycle:ratio{accelerator=\"gpu-primary\",provenance!=\"proxy\"}[1h])",
+          "legendFormat": "gpu-primary",
+          "instant": true,
+          "range": false,
+          "refId": "A"
+        },
+        {
+          "datasource": "$datasource",
+          "editorMode": "code",
+          "expr": "100 * avg_over_time(accelerator:slot_duty_cycle:ratio{accelerator=\"gpu-secondary\",provenance!=\"proxy\"}[1h])",
+          "legendFormat": "gpu-secondary",
+          "instant": true,
+          "range": false,
+          "refId": "B"
+        },
+        {
+          "datasource": "$datasource",
+          "editorMode": "code",
+          "expr": "100 * avg_over_time(accelerator:slot_duty_cycle:ratio{accelerator=\"mac-cluster\",provenance!=\"proxy\"}[1h])",
+          "legendFormat": "mac-cluster",
+          "instant": true,
+          "range": false,
+          "refId": "C"
+        },
+        {
+          "datasource": "$datasource",
+          "editorMode": "code",
+          "expr": "100 * avg_over_time(accelerator:slot_duty_cycle:ratio{accelerator=\"mac-primary\",provenance!=\"proxy\"}[1h])",
+          "legendFormat": "mac-primary",
+          "instant": true,
+          "range": false,
+          "refId": "D"
+        },
+        {
+          "datasource": "$datasource",
+          "editorMode": "code",
+          "expr": "100 * avg_over_time(accelerator:slot_duty_cycle:ratio{accelerator=\"mac-secondary\",provenance!=\"proxy\"}[1h])",
+          "legendFormat": "mac-secondary",
+          "instant": true,
+          "range": false,
+          "refId": "E"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "decimals": 1,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 25
+              },
+              {
+                "color": "green",
+                "value": 50
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "orientation": "horizontal",
+        "textMode": "value_and_name",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 34,
+      "type": "stat",
+      "title": "Duty last 24 hours per lane",
+      "description": "Average duty cycle during the last 24 hours, shown as a percentage. Missing lane samples remain no data.",
+      "datasource": "$datasource",
+      "gridPos": {
+        "x": 12,
+        "y": 21,
+        "w": 12,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": "$datasource",
+          "editorMode": "code",
+          "expr": "100 * avg_over_time(accelerator:slot_duty_cycle:ratio{accelerator=\"gpu-primary\",provenance!=\"proxy\"}[24h])",
+          "legendFormat": "gpu-primary",
+          "instant": true,
+          "range": false,
+          "refId": "A"
+        },
+        {
+          "datasource": "$datasource",
+          "editorMode": "code",
+          "expr": "100 * avg_over_time(accelerator:slot_duty_cycle:ratio{accelerator=\"gpu-secondary\",provenance!=\"proxy\"}[24h])",
+          "legendFormat": "gpu-secondary",
+          "instant": true,
+          "range": false,
+          "refId": "B"
+        },
+        {
+          "datasource": "$datasource",
+          "editorMode": "code",
+          "expr": "100 * avg_over_time(accelerator:slot_duty_cycle:ratio{accelerator=\"mac-cluster\",provenance!=\"proxy\"}[24h])",
+          "legendFormat": "mac-cluster",
+          "instant": true,
+          "range": false,
+          "refId": "C"
+        },
+        {
+          "datasource": "$datasource",
+          "editorMode": "code",
+          "expr": "100 * avg_over_time(accelerator:slot_duty_cycle:ratio{accelerator=\"mac-primary\",provenance!=\"proxy\"}[24h])",
+          "legendFormat": "mac-primary",
+          "instant": true,
+          "range": false,
+          "refId": "D"
+        },
+        {
+          "datasource": "$datasource",
+          "editorMode": "code",
+          "expr": "100 * avg_over_time(accelerator:slot_duty_cycle:ratio{accelerator=\"mac-secondary\",provenance!=\"proxy\"}[24h])",
+          "legendFormat": "mac-secondary",
+          "instant": true,
+          "range": false,
+          "refId": "E"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "decimals": 1,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 25
+              },
+              {
+                "color": "green",
+                "value": 50
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "orientation": "horizontal",
+        "textMode": "value_and_name",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 35,
+      "type": "timeseries",
+      "title": "Duty over time per lane",
+      "description": "Duty cycle per lane over time, with a 50 percent threshold line.",
+      "datasource": "$datasource",
+      "gridPos": {
+        "x": 0,
+        "y": 25,
+        "w": 16,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": "$datasource",
+          "editorMode": "code",
+          "expr": "100 * accelerator:slot_duty_cycle:ratio{accelerator=\"gpu-primary\",provenance!=\"proxy\"}",
+          "legendFormat": "gpu-primary",
+          "instant": false,
+          "range": true,
+          "refId": "A"
+        },
+        {
+          "datasource": "$datasource",
+          "editorMode": "code",
+          "expr": "100 * accelerator:slot_duty_cycle:ratio{accelerator=\"gpu-secondary\",provenance!=\"proxy\"}",
+          "legendFormat": "gpu-secondary",
+          "instant": false,
+          "range": true,
+          "refId": "B"
+        },
+        {
+          "datasource": "$datasource",
+          "editorMode": "code",
+          "expr": "100 * accelerator:slot_duty_cycle:ratio{accelerator=\"mac-cluster\",provenance!=\"proxy\"}",
+          "legendFormat": "mac-cluster",
+          "instant": false,
+          "range": true,
+          "refId": "C"
+        },
+        {
+          "datasource": "$datasource",
+          "editorMode": "code",
+          "expr": "100 * accelerator:slot_duty_cycle:ratio{accelerator=\"mac-primary\",provenance!=\"proxy\"}",
+          "legendFormat": "mac-primary",
+          "instant": false,
+          "range": true,
+          "refId": "D"
+        },
+        {
+          "datasource": "$datasource",
+          "editorMode": "code",
+          "expr": "100 * accelerator:slot_duty_cycle:ratio{accelerator=\"mac-secondary\",provenance!=\"proxy\"}",
+          "legendFormat": "mac-secondary",
+          "instant": false,
+          "range": true,
+          "refId": "E"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "softMax": 100,
+          "decimals": 1,
+          "noValue": "no data",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 0,
+            "spanNulls": false,
+            "thresholdsStyle": {
+              "mode": "line"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "gray",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 50
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 36,
+      "type": "stat",
+      "title": "Waiting requests per lane",
+      "description": "Current waiting requests by lane. Missing lanes show no data.",
+      "datasource": "$datasource",
+      "gridPos": {
+        "x": 16,
+        "y": 25,
+        "w": 8,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": "$datasource",
+          "editorMode": "code",
+          "expr": "max by (accelerator) (llm:requests_waiting{accelerator=\"gpu-primary\"})",
+          "legendFormat": "gpu-primary",
+          "instant": true,
+          "range": false,
+          "refId": "A"
+        },
+        {
+          "datasource": "$datasource",
+          "editorMode": "code",
+          "expr": "max by (accelerator) (llm:requests_waiting{accelerator=\"gpu-secondary\"})",
+          "legendFormat": "gpu-secondary",
+          "instant": true,
+          "range": false,
+          "refId": "B"
+        },
+        {
+          "datasource": "$datasource",
+          "editorMode": "code",
+          "expr": "max by (accelerator) (llm:requests_waiting{accelerator=\"mac-cluster\"})",
+          "legendFormat": "mac-cluster",
+          "instant": true,
+          "range": false,
+          "refId": "C"
+        },
+        {
+          "datasource": "$datasource",
+          "editorMode": "code",
+          "expr": "max by (accelerator) (llm:requests_waiting{accelerator=\"mac-primary\"})",
+          "legendFormat": "mac-primary",
+          "instant": true,
+          "range": false,
+          "refId": "D"
+        },
+        {
+          "datasource": "$datasource",
+          "editorMode": "code",
+          "expr": "max by (accelerator) (llm:requests_waiting{accelerator=\"mac-secondary\"})",
+          "legendFormat": "mac-secondary",
+          "instant": true,
+          "range": false,
+          "refId": "E"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "decimals": 0,
+          "noValue": "no data"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "orientation": "horizontal",
+        "textMode": "value_and_name",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
       "id": 14,
       "type": "row",
       "title": "Pace",
@@ -979,7 +1387,7 @@
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 20,
+        "y": 33,
         "w": 24,
         "h": 1
       }
@@ -992,7 +1400,7 @@
       "datasource": "$datasource",
       "gridPos": {
         "x": 0,
-        "y": 21,
+        "y": 34,
         "w": 12,
         "h": 8
       },
@@ -1122,7 +1530,7 @@
       "datasource": "$datasource",
       "gridPos": {
         "x": 12,
-        "y": 21,
+        "y": 34,
         "w": 8,
         "h": 8
       },
@@ -1188,7 +1596,7 @@
       "datasource": "$datasource",
       "gridPos": {
         "x": 20,
-        "y": 21,
+        "y": 34,
         "w": 4,
         "h": 4
       },
@@ -1253,7 +1661,7 @@
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 29,
+        "y": 42,
         "w": 24,
         "h": 1
       }
@@ -1266,7 +1674,7 @@
       "datasource": "$datasource",
       "gridPos": {
         "x": 0,
-        "y": 30,
+        "y": 43,
         "w": 12,
         "h": 8
       },
@@ -1358,7 +1766,7 @@
       "datasource": "$datasource",
       "gridPos": {
         "x": 12,
-        "y": 30,
+        "y": 43,
         "w": 12,
         "h": 8
       },
@@ -1426,7 +1834,7 @@
       "datasource": "$datasource",
       "gridPos": {
         "x": 0,
-        "y": 38,
+        "y": 51,
         "w": 12,
         "h": 7
       },
@@ -1490,7 +1898,7 @@
       "datasource": "$datasource",
       "gridPos": {
         "x": 12,
-        "y": 38,
+        "y": 51,
         "w": 12,
         "h": 7
       },
@@ -1554,7 +1962,7 @@
       "datasource": "$datasource",
       "gridPos": {
         "x": 0,
-        "y": 45,
+        "y": 58,
         "w": 12,
         "h": 8
       },
@@ -1622,7 +2030,7 @@
       "datasource": "$datasource",
       "gridPos": {
         "x": 12,
-        "y": 45,
+        "y": 58,
         "w": 12,
         "h": 8
       },
@@ -1690,7 +2098,7 @@
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 53,
+        "y": 66,
         "w": 24,
         "h": 1
       }
@@ -1703,7 +2111,7 @@
       "datasource": "$datasource",
       "gridPos": {
         "x": 0,
-        "y": 54,
+        "y": 67,
         "w": 6,
         "h": 4
       },
@@ -1768,7 +2176,7 @@
       "datasource": "$datasource",
       "gridPos": {
         "x": 6,
-        "y": 54,
+        "y": 67,
         "w": 6,
         "h": 4
       },
@@ -1833,7 +2241,7 @@
       "datasource": "$datasource",
       "gridPos": {
         "x": 12,
-        "y": 54,
+        "y": 67,
         "w": 6,
         "h": 4
       },
@@ -1898,7 +2306,7 @@
       "datasource": "$datasource",
       "gridPos": {
         "x": 18,
-        "y": 54,
+        "y": 67,
         "w": 6,
         "h": 4
       },
@@ -1963,7 +2371,7 @@
       "datasource": "$datasource",
       "gridPos": {
         "x": 0,
-        "y": 58,
+        "y": 71,
         "w": 24,
         "h": 8
       },
@@ -2027,7 +2435,7 @@
       "collapsed": true,
       "gridPos": {
         "x": 0,
-        "y": 66,
+        "y": 79,
         "w": 24,
         "h": 1
       },
