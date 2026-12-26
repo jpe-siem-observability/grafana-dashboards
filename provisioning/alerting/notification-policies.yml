@@ -26,6 +26,13 @@ policies:
           - ["repeat", "=", "24h"]
         group_interval: 15m
         repeat_interval: 24h
+      # The hourly capacity report groups every lane in one Slack message.
+      - receiver: homelab-status-slack
+        object_matchers:
+          - ["repeat", "=", "1h"]
+        group_by: ["alertname", "grafana_folder"]
+        group_interval: 1h
+        repeat_interval: 1h
       # Overrides only the two intervals.
       - receiver: critical-slack
         object_matchers:
