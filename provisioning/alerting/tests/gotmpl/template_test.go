@@ -65,6 +65,9 @@ func loadTemplates(t *testing.T) *template.Template {
 		"reReplaceAll": func(pattern, replacement, value string) string {
 			return regexp.MustCompile(pattern).ReplaceAllString(value, replacement)
 		},
+		"stringSlice": func(values ...string) []string {
+			return values
+		},
 		"toLower": strings.ToLower,
 		"toUpper": strings.ToUpper,
 	}
