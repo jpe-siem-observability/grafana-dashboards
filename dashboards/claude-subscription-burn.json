@@ -1,18 +1,17 @@
 {
   "uid": "claude-subscription-burn",
-  "title": "Claude Code — Subscription Burn",
-  "description": "Is the subscription worth it, and where is the spend going? Cost figures come from the exporter's own USD counter rather than a reimplemented price table.",
+  "title": "AI usage against the line",
+  "description": "Track Claude's current subscription window against its target line, pace, usage mix, and recorded changes.",
   "tags": [
-    "claude-code",
     "ai-observability",
-    "cost"
+    "usage"
   ],
   "timezone": "browser",
   "schemaVersion": 39,
   "version": 3,
   "refresh": "5m",
   "time": {
-    "from": "now-30d",
+    "from": "now-7d",
     "to": "now"
   },
   "editable": true,
@@ -20,764 +19,705 @@
   "templating": {
     "list": [
       {
-        "name": "plan_cost_usd",
-        "type": "textbox",
-        "label": "Plan cost / month (USD)",
-        "query": "200",
         "current": {
-          "text": "200",
-          "value": "200"
+          "selected": true,
+          "text": "victoriametrics",
+          "value": "victoriametrics"
         },
-        "description": "Used only for the break-even ratio."
+        "hide": 0,
+        "includeAll": false,
+        "label": "Data source",
+        "multi": false,
+        "name": "datasource",
+        "options": [],
+        "query": "prometheus",
+        "refresh": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "type": "datasource"
       },
       {
-        "name": "model",
-        "type": "query",
-        "datasource": {
-          "type": "prometheus",
-          "uid": "victoriametrics"
-        },
-        "includeAll": true,
-        "multi": true,
-        "refresh": 1,
-        "query": "label_values(claude_code_cost_usage_total, model)",
         "current": {
-          "text": "All",
-          "value": "$__all"
-        }
+          "text": "50",
+          "value": "50"
+        },
+        "description": "Percent of the Claude quota window the line should reach at target_hours.",
+        "hide": 0,
+        "label": "Target percent",
+        "name": "target_pct",
+        "query": "50",
+        "type": "textbox"
+      },
+      {
+        "current": {
+          "text": "68",
+          "value": "68"
+        },
+        "description": "Hours after reset when the line should reach target_pct.",
+        "hide": 0,
+        "label": "Target hours after reset",
+        "name": "target_hours",
+        "query": "68",
+        "type": "textbox"
+      }
+    ]
+  },
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      },
+      {
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": false,
+        "iconColor": "rgba(255, 96, 96, 1)",
+        "name": "Usage changes",
+        "target": {
+          "limit": 100,
+          "matchAny": false,
+          "tags": [
+            "usage-change"
+          ],
+          "type": "dashboard"
+        },
+        "type": "tags"
       }
     ]
   },
   "panels": [
     {
       "id": 1,
-      "type": "stat",
-      "title": "API-equivalent spend (range)",
-      "description": "What this usage would have cost at API rates. Against a flat subscription this is the value received, not a bill.",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "victoriametrics"
-      },
+      "type": "row",
+      "title": "Now",
+      "description": "These tiles compare Claude's current weekly use with its target line and recent pace.",
+      "collapsed": false,
       "gridPos": {
         "x": 0,
         "y": 0,
-        "w": 4,
-        "h": 4
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "victoriametrics"
-          },
-          "editorMode": "code",
-          "expr": "sum(increase(claude_code_cost_usage_total[$__range]))",
-          "legendFormat": "",
-          "range": false,
-          "instant": true,
-          "refId": "A"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "currencyUSD",
-          "color": {
-            "mode": "palette-classic"
-          },
-          "decimals": 2
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ]
-        },
-        "textMode": "auto",
-        "colorMode": "value"
+        "w": 24,
+        "h": 1
       }
     },
     {
       "id": 2,
       "type": "stat",
-      "title": "Burn rate / day",
-      "description": "Average API-equivalent spend per day over the selected range.",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "victoriametrics"
-      },
+      "title": "Claude used",
+      "description": "The percentage comes from the latest reading in the current seven-day window.",
+      "datasource": "$datasource",
       "gridPos": {
-        "x": 4,
-        "y": 0,
-        "w": 4,
+        "x": 0,
+        "y": 1,
+        "w": 3,
         "h": 4
       },
       "targets": [
         {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "victoriametrics"
-          },
+          "datasource": "$datasource",
           "editorMode": "code",
-          "expr": "sum(rate(claude_code_cost_usage_total[$__range])) * 86400",
-          "legendFormat": "",
+          "expr": "max by (executor, window) (last_over_time(agent_quota_used_percent{executor=\"claude\",window=\"seven_day\"}[6h])) unless on (executor, window) (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) < time())",
+          "legendFormat": "Used",
           "range": false,
-          "instant": true,
-          "refId": "A"
+          "refId": "A",
+          "instant": true
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "currencyUSD",
+          "unit": "percent",
+          "decimals": 1,
           "color": {
-            "mode": "palette-classic"
+            "mode": "thresholds"
           },
-          "decimals": 2
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 60
+              },
+              {
+                "color": "red",
+                "value": 85
+              }
+            ]
+          }
         },
         "overrides": []
       },
       "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
-          ]
+          ],
+          "fields": "",
+          "values": false
         },
-        "textMode": "auto",
-        "colorMode": "value"
+        "textMode": "auto"
       }
     },
     {
       "id": 3,
       "type": "stat",
-      "title": "Projected 30 days",
-      "description": "Straight-line projection of the current burn rate.",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "victoriametrics"
-      },
+      "title": "Target line",
+      "description": "The target rises to the chosen percent by the chosen hour and then reaches 100 percent at reset.",
+      "datasource": "$datasource",
       "gridPos": {
-        "x": 8,
-        "y": 0,
-        "w": 4,
+        "x": 3,
+        "y": 1,
+        "w": 3,
         "h": 4
       },
       "targets": [
         {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "victoriametrics"
-          },
+          "datasource": "$datasource",
           "editorMode": "code",
-          "expr": "sum(rate(claude_code_cost_usage_total[$__range])) * 86400 * 30",
-          "legendFormat": "",
+          "expr": "(clamp_max($target_pct * (time() - (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) - max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])))) / 3600 / clamp_min($target_hours, 0.001), $target_pct) + clamp_min((100 - $target_pct) * ((time() - (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) - max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])))) / 3600 - $target_hours) / clamp_min((max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) / 3600) - $target_hours, 0.001), 0)) unless on (executor, window) (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) < time())",
+          "legendFormat": "Line",
           "range": false,
-          "instant": true,
-          "refId": "A"
+          "refId": "A",
+          "instant": true
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "currencyUSD",
+          "unit": "percent",
+          "decimals": 1,
           "color": {
-            "mode": "palette-classic"
+            "mode": "thresholds"
           },
-          "decimals": 2
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 60
+              },
+              {
+                "color": "red",
+                "value": 85
+              }
+            ]
+          }
         },
         "overrides": []
       },
       "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
-          ]
+          ],
+          "fields": "",
+          "values": false
         },
-        "textMode": "auto",
-        "colorMode": "value"
+        "textMode": "auto"
       }
     },
     {
       "id": 4,
       "type": "stat",
-      "title": "Subscription break-even",
-      "description": "Projected 30-day API-equivalent spend divided by the plan cost in $plan_cost_usd. Above 1 means the subscription is paying for itself; well above 1 means it is paying for itself many times over.",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "victoriametrics"
-      },
+      "title": "Points over or under",
+      "description": "Positive values show usage ahead of the line, with zero and three points marking the color changes.",
+      "datasource": "$datasource",
       "gridPos": {
-        "x": 12,
-        "y": 0,
-        "w": 4,
+        "x": 6,
+        "y": 1,
+        "w": 3,
         "h": 4
       },
       "targets": [
         {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "victoriametrics"
-          },
+          "datasource": "$datasource",
           "editorMode": "code",
-          "expr": "sum(rate(claude_code_cost_usage_total[$__range])) * 86400 * 30 / clamp_min($plan_cost_usd, 1)",
-          "legendFormat": "",
+          "expr": "(max by (executor, window) (last_over_time(agent_quota_used_percent{executor=\"claude\",window=\"seven_day\"}[6h])) unless on (executor, window) (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) < time())) - ((clamp_max($target_pct * (time() - (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) - max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])))) / 3600 / clamp_min($target_hours, 0.001), $target_pct) + clamp_min((100 - $target_pct) * ((time() - (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) - max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])))) / 3600 - $target_hours) / clamp_min((max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) / 3600) - $target_hours, 0.001), 0)) unless on (executor, window) (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) < time()))",
+          "legendFormat": "Difference",
           "range": false,
-          "instant": true,
-          "refId": "A"
+          "refId": "A",
+          "instant": true
         }
       ],
       "fieldConfig": {
         "defaults": {
           "unit": "none",
+          "decimals": 1,
           "color": {
-            "mode": "palette-classic"
+            "mode": "thresholds"
           },
-          "decimals": 2
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 1e-07
+              },
+              {
+                "color": "red",
+                "value": 3.0000001
+              }
+            ]
+          }
         },
         "overrides": []
       },
       "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
-          ]
+          ],
+          "fields": "",
+          "values": false
         },
-        "textMode": "auto",
-        "colorMode": "value"
+        "textMode": "auto"
       }
     },
     {
       "id": 5,
       "type": "stat",
-      "title": "Sessions",
-      "description": "Sessions started in range.",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "victoriametrics"
-      },
+      "title": "Hours until line catches up",
+      "description": "If no more usage is added, this estimates how long the rising line needs to reach the current use.",
+      "datasource": "$datasource",
       "gridPos": {
-        "x": 16,
-        "y": 0,
-        "w": 4,
+        "x": 9,
+        "y": 1,
+        "w": 3,
         "h": 4
       },
       "targets": [
         {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "victoriametrics"
-          },
+          "datasource": "$datasource",
           "editorMode": "code",
-          "expr": "sum(increase(claude_code_session_count_total[$__range]))",
-          "legendFormat": "",
+          "expr": "clamp_min((max by (executor, window) (last_over_time(agent_quota_used_percent{executor=\"claude\",window=\"seven_day\"}[6h])) unless on (executor, window) (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) < time())) - ((clamp_max($target_pct * (time() - (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) - max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])))) / 3600 / clamp_min($target_hours, 0.001), $target_pct) + clamp_min((100 - $target_pct) * ((time() - (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) - max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])))) / 3600 - $target_hours) / clamp_min((max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) / 3600) - $target_hours, 0.001), 0)) unless on (executor, window) (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) < time())), 0) / clamp_min((($target_pct / clamp_min($target_hours, 0.001)) * ((time() - (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) - max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])))) / 3600 < bool $target_hours)) + (((100 - $target_pct) / clamp_min((max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) / 3600) - $target_hours, 0.001)) * ((time() - (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) - max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])))) / 3600 >= bool $target_hours)), 0.001)",
+          "legendFormat": "Hours",
           "range": false,
-          "instant": true,
-          "refId": "A"
+          "refId": "A",
+          "instant": true
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "unit": "h",
+          "decimals": 1,
           "color": {
-            "mode": "palette-classic"
+            "mode": "thresholds"
           },
-          "decimals": 0
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 3
+              }
+            ]
+          }
         },
         "overrides": []
       },
       "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
-          ]
+          ],
+          "fields": "",
+          "values": false
         },
-        "textMode": "auto",
-        "colorMode": "value"
+        "textMode": "auto"
       }
     },
     {
       "id": 6,
       "type": "stat",
-      "title": "Active time",
-      "description": "Measured active time, not wall-clock.",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "victoriametrics"
-      },
+      "title": "Six-hour use and allowed rate",
+      "description": "The values compare observed percentage points per hour with the current target-line slope.",
+      "datasource": "$datasource",
       "gridPos": {
-        "x": 20,
-        "y": 0,
+        "x": 12,
+        "y": 1,
         "w": 4,
         "h": 4
       },
       "targets": [
         {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "victoriametrics"
-          },
+          "datasource": "$datasource",
           "editorMode": "code",
-          "expr": "sum(increase(claude_code_active_time_total[$__range]))",
-          "legendFormat": "",
+          "expr": "(clamp_min(delta(((max by (executor, window) (last_over_time(agent_quota_used_percent{executor=\"claude\",window=\"seven_day\"}[6h])) unless on (executor, window) (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) < time())))[6h:5m]), 0) / 6 * ((time() - (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) - max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])))) / 3600 >= bool 6)) + ((max by (executor, window) (last_over_time(agent_quota_used_percent{executor=\"claude\",window=\"seven_day\"}[6h])) unless on (executor, window) (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) < time())) / clamp_min((time() - (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) - max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])))) / 3600, 1) * ((time() - (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) - max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])))) / 3600 < bool 6))",
+          "legendFormat": "Observed pp/h",
           "range": false,
-          "instant": true,
-          "refId": "A"
+          "refId": "A",
+          "instant": true
+        },
+        {
+          "datasource": "$datasource",
+          "editorMode": "code",
+          "expr": "(($target_pct / clamp_min($target_hours, 0.001)) * ((time() - (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) - max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])))) / 3600 < bool $target_hours)) + (((100 - $target_pct) / clamp_min((max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) / 3600) - $target_hours, 0.001)) * ((time() - (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) - max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])))) / 3600 >= bool $target_hours))",
+          "legendFormat": "Allowed pp/h",
+          "range": false,
+          "refId": "B",
+          "instant": true
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "s",
+          "unit": "none",
+          "decimals": 2,
           "color": {
-            "mode": "palette-classic"
+            "mode": "thresholds"
           },
-          "decimals": 0
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 3
+              }
+            ]
+          }
         },
         "overrides": []
       },
       "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
-          ]
+          ],
+          "fields": "",
+          "values": false
         },
-        "textMode": "auto",
-        "colorMode": "value"
+        "textMode": "auto"
       }
     },
     {
       "id": 7,
-      "type": "timeseries",
-      "title": "Spend by model",
-      "description": "Daily-rate spend attributed per model. The expensive model being a small share of messages but a large share of spend is the normal and healthy shape.",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "victoriametrics"
-      },
+      "type": "stat",
+      "title": "Projected at target hour",
+      "description": "While target_hours is still ahead, this projects use at that point using the current window's observed pace.",
+      "datasource": "$datasource",
       "gridPos": {
-        "x": 0,
-        "y": 4,
-        "w": 12,
-        "h": 9
+        "x": 16,
+        "y": 1,
+        "w": 4,
+        "h": 4
       },
       "targets": [
         {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "victoriametrics"
-          },
+          "datasource": "$datasource",
           "editorMode": "code",
-          "expr": "sum by (model) (rate(claude_code_cost_usage_total[$__rate_interval]) * 86400)",
-          "legendFormat": "{{model}}",
-          "range": true,
-          "instant": false,
-          "refId": "A"
+          "expr": "((max by (executor, window) (last_over_time(agent_quota_used_percent{executor=\"claude\",window=\"seven_day\"}[6h])) unless on (executor, window) (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) < time())) + ((clamp_min(delta(((max by (executor, window) (last_over_time(agent_quota_used_percent{executor=\"claude\",window=\"seven_day\"}[6h])) unless on (executor, window) (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) < time())))[24h:15m]), 0) / 24 * ((time() - (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) - max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])))) / 3600 >= bool 24)) + ((max by (executor, window) (last_over_time(agent_quota_used_percent{executor=\"claude\",window=\"seven_day\"}[6h])) unless on (executor, window) (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) < time())) / clamp_min((time() - (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) - max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])))) / 3600, 1) * ((time() - (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) - max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])))) / 3600 < bool 24))) * clamp_min($target_hours - (time() - (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) - max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])))) / 3600, 0)) unless on (executor, window) ((time() - (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) - max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])))) / 3600 > $target_hours)",
+          "legendFormat": "Projected",
+          "range": false,
+          "refId": "A",
+          "instant": true
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "currencyUSD",
+          "unit": "percent",
+          "decimals": 1,
           "color": {
-            "mode": "palette-classic"
+            "mode": "thresholds"
           },
-          "custom": {
-            "fillOpacity": 25,
-            "lineWidth": 1,
-            "showPoints": "never",
-            "stacking": {
-              "mode": "normal"
-            }
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 60
+              },
+              {
+                "color": "red",
+                "value": 100
+              }
+            ]
           }
         },
         "overrides": []
       },
       "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "right",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
           "calcs": [
-            "sum"
-          ]
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
         },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
+        "textMode": "auto"
       }
     },
     {
       "id": 8,
-      "type": "timeseries",
-      "title": "Spend by effort",
-      "description": "Reasoning-effort tier is the cheapest lever on spend that does not change which model is used.",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "victoriametrics"
-      },
+      "type": "stat",
+      "title": "Projected at reset",
+      "description": "This projects Claude's use at reset using its current-window pace, or its last day when available.",
+      "datasource": "$datasource",
       "gridPos": {
-        "x": 12,
-        "y": 4,
-        "w": 12,
-        "h": 9
+        "x": 20,
+        "y": 1,
+        "w": 4,
+        "h": 4
       },
       "targets": [
         {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "victoriametrics"
-          },
+          "datasource": "$datasource",
           "editorMode": "code",
-          "expr": "sum by (effort) (rate(claude_code_cost_usage_total[$__rate_interval]) * 86400)",
-          "legendFormat": "{{effort}}",
-          "range": true,
-          "instant": false,
-          "refId": "A"
+          "expr": "(max by (executor, window) (last_over_time(agent_quota_used_percent{executor=\"claude\",window=\"seven_day\"}[6h])) unless on (executor, window) (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) < time())) + ((clamp_min(delta(((max by (executor, window) (last_over_time(agent_quota_used_percent{executor=\"claude\",window=\"seven_day\"}[6h])) unless on (executor, window) (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) < time())))[24h:15m]), 0) / 24 * ((time() - (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) - max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])))) / 3600 >= bool 24)) + ((max by (executor, window) (last_over_time(agent_quota_used_percent{executor=\"claude\",window=\"seven_day\"}[6h])) unless on (executor, window) (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) < time())) / clamp_min((time() - (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) - max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])))) / 3600, 1) * ((time() - (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) - max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])))) / 3600 < bool 24))) * clamp_min((max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) / 3600) - (time() - (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) - max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])))) / 3600, 0)",
+          "legendFormat": "Projected",
+          "range": false,
+          "refId": "A",
+          "instant": true
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "currencyUSD",
+          "unit": "percent",
+          "decimals": 1,
           "color": {
-            "mode": "palette-classic"
+            "mode": "thresholds"
           },
-          "custom": {
-            "fillOpacity": 25,
-            "lineWidth": 1,
-            "showPoints": "never",
-            "stacking": {
-              "mode": "normal"
-            }
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 60
+              },
+              {
+                "color": "red",
+                "value": 100
+              }
+            ]
           }
         },
         "overrides": []
       },
       "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "right",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
           "calcs": [
-            "sum"
-          ]
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
         },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
+        "textMode": "auto"
       }
     },
     {
       "id": 9,
-      "type": "timeseries",
-      "title": "Spend by query source",
-      "description": "Which surface originated the spend — main loop versus subagents and background work.",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "victoriametrics"
-      },
+      "type": "row",
+      "title": "Against the line",
+      "description": "The large chart compares Claude's weekly quota with its paced target and the smaller charts show the other executors.",
+      "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 13,
-        "w": 12,
-        "h": 8
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "victoriametrics"
-          },
-          "editorMode": "code",
-          "expr": "sum by (query_source) (rate(claude_code_cost_usage_total[$__rate_interval]) * 86400)",
-          "legendFormat": "{{query_source}}",
-          "range": true,
-          "instant": false,
-          "refId": "A"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "currencyUSD",
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "fillOpacity": 25,
-            "lineWidth": 1,
-            "showPoints": "never",
-            "stacking": {
-              "mode": "normal"
-            }
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "right",
-          "calcs": [
-            "sum"
-          ]
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
+        "y": 5,
+        "w": 24,
+        "h": 1
       }
     },
     {
       "id": 10,
-      "type": "stat",
-      "title": "Cache read tokens",
-      "description": "Cache-read token volume from the session-log ETL over the selected dashboard range.",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "victoriametrics"
-      },
-      "gridPos": {
-        "x": 12,
-        "y": 13,
-        "w": 6,
-        "h": 8
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "victoriametrics"
-          },
-          "editorMode": "code",
-          "expr": "sum(increase(claude_jsonl_cache_read_tokens_total[$__range]))",
-          "legendFormat": "",
-          "range": false,
-          "instant": true,
-          "refId": "A"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "color": {
-            "mode": "palette-classic"
-          },
-          "decimals": 0
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ]
-        },
-        "textMode": "auto",
-        "colorMode": "value"
-      }
-    },
-    {
-      "id": 11,
-      "type": "stat",
-      "title": "Est. cache saving",
-      "description": "Uses input_cost_per_token and cache_read_input_token_cost from LiteLLM model_prices_and_context_window.json on raw.githubusercontent.com.",
-      "datasource": {
-        "type": "datasource",
-        "uid": "-- Mixed --"
-      },
-      "gridPos": {
-        "x": 18,
-        "y": 13,
-        "w": 6,
-        "h": 8
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "victoriametrics"
-          },
-          "editorMode": "code",
-          "expr": "sum by (model) (increase(claude_jsonl_cache_read_tokens_total[$__range]))",
-          "format": "table",
-          "instant": true,
-          "range": false,
-          "refId": "A"
-        },
-        {
-          "datasource": {
-            "type": "yesoreyeram-infinity-datasource",
-            "uid": "litellm-prices"
-          },
-          "refId": "B",
-          "type": "json",
-          "source": "url",
-          "format": "table",
-          "parser": "backend",
-          "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json",
-          "url_options": {
-            "method": "GET",
-            "params": [],
-            "headers": []
-          },
-          "root_selector": "$map($filter($keys($$), function($key) { $substring($key, 0, 7) = \"claude-\" and $type($lookup($lookup($$, $key), \"input_cost_per_token\")) = \"number\" and $type($lookup($lookup($$, $key), \"cache_read_input_token_cost\")) = \"number\" }), function($key) { ($price := $lookup($$, $key); {\"model\": $key, \"input_cost_per_token\": $price.input_cost_per_token, \"cache_read_input_token_cost\": $price.cache_read_input_token_cost}) })"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "currencyUSD",
-          "color": {
-            "mode": "palette-classic"
-          },
-          "decimals": 2
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ]
-        },
-        "textMode": "auto",
-        "colorMode": "value"
-      },
-      "transformations": [
-        {
-          "id": "joinByField",
-          "options": {
-            "byField": "model",
-            "mode": "inner"
-          }
-        },
-        {
-          "id": "organize",
-          "options": {
-            "excludeByName": {
-              "Time": true
-            },
-            "renameByName": {
-              "Value": "tokens"
-            }
-          }
-        },
-        {
-          "id": "calculateField",
-          "options": {
-            "mode": "binary",
-            "timeSeries": false,
-            "alias": "savings_per_token",
-            "binary": {
-              "left": {
-                "matcher": {
-                  "id": "byName",
-                  "options": "input_cost_per_token"
-                }
-              },
-              "operator": "-",
-              "right": {
-                "matcher": {
-                  "id": "byName",
-                  "options": "cache_read_input_token_cost"
-                }
-              }
-            }
-          }
-        },
-        {
-          "id": "calculateField",
-          "options": {
-            "mode": "binary",
-            "timeSeries": false,
-            "alias": "Est. cache saving",
-            "binary": {
-              "left": {
-                "matcher": {
-                  "id": "byName",
-                  "options": "tokens"
-                }
-              },
-              "operator": "*",
-              "right": {
-                "matcher": {
-                  "id": "byName",
-                  "options": "savings_per_token"
-                }
-              }
-            }
-          }
-        },
-        {
-          "id": "filterFieldsByName",
-          "options": {
-            "include": {
-              "names": [
-                "Est. cache saving"
-              ]
-            }
-          }
-        },
-        {
-          "id": "reduce",
-          "options": {
-            "mode": "reduceFields",
-            "reducers": [
-              "sum"
-            ],
-            "includeTimeField": false
-          }
-        }
-      ]
-    },
-    {
-      "id": 12,
       "type": "timeseries",
-      "title": "Token volume by type",
-      "description": "Native token counter. 'cacheCreation' here does not split by TTL — the Cache Economics board covers that from the session-log ETL.",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "victoriametrics"
-      },
+      "title": "Claude this week",
+      "description": "The filled series is Claude's quota use and the dashed series is the target line for the same seven-day window.",
+      "datasource": "$datasource",
       "gridPos": {
         "x": 0,
-        "y": 21,
+        "y": 6,
         "w": 24,
         "h": 8
       },
       "targets": [
         {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "victoriametrics"
-          },
+          "datasource": "$datasource",
           "editorMode": "code",
-          "expr": "sum by (type) (rate(claude_code_token_usage_total[$__rate_interval]))",
-          "legendFormat": "{{type}}",
+          "expr": "max by (executor, window) (last_over_time(agent_quota_used_percent{executor=\"claude\",window=\"seven_day\"}[6h])) unless on (executor, window) (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) < time())",
+          "legendFormat": "Used",
           "range": true,
-          "instant": false,
           "refId": "A"
+        },
+        {
+          "datasource": "$datasource",
+          "editorMode": "code",
+          "expr": "(clamp_max($target_pct * (time() - (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) - max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])))) / 3600 / clamp_min($target_hours, 0.001), $target_pct) + clamp_min((100 - $target_pct) * ((time() - (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) - max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])))) / 3600 - $target_hours) / clamp_min((max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) / 3600) - $target_hours, 0.001), 0)) unless on (executor, window) (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) < time())",
+          "legendFormat": "Target line",
+          "range": true,
+          "refId": "B"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "unit": "percent",
+          "decimals": 1,
           "color": {
             "mode": "palette-classic"
           },
-          "custom": {
-            "fillOpacity": 25,
-            "lineWidth": 1,
-            "showPoints": "never",
-            "stacking": {
-              "mode": "normal"
-            }
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 60
+              },
+              {
+                "color": "red",
+                "value": 85
+              }
+            ]
           }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Used"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              },
+              {
+                "id": "custom.drawStyle",
+                "value": "line"
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 28
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Target line"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              },
+              {
+                "id": "custom.drawStyle",
+                "value": "line"
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    6,
+                    6
+                  ]
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 2
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "legend": {
-          "displayMode": "table",
-          "placement": "right",
           "calcs": [
-            "sum"
-          ]
+            "lastNotNull"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
         },
         "tooltip": {
           "mode": "multi",
@@ -786,31 +726,1253 @@
       }
     },
     {
-      "id": 13,
+      "id": 11,
       "type": "timeseries",
-      "title": "Cached tokens per message, 6 hours",
-      "description": "Context that Claude sends again with each message, from the session-log ETL. The dashed line is the alert limit.",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "victoriametrics"
-      },
+      "title": "Codex",
+      "description": "This chart compares Codex's quota use with an even line from its last reset to 100 percent.",
+      "datasource": "$datasource",
       "gridPos": {
         "x": 0,
-        "y": 29,
+        "y": 14,
+        "w": 8,
+        "h": 6
+      },
+      "targets": [
+        {
+          "datasource": "$datasource",
+          "editorMode": "code",
+          "expr": "max by (executor, window) (last_over_time(agent_quota_used_percent{executor=\"codex\",window=\"primary\"}[6h])) unless on (executor, window) (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"codex\",window=\"primary\"}[7d])) < time())",
+          "legendFormat": "Used",
+          "range": true,
+          "refId": "A"
+        },
+        {
+          "datasource": "$datasource",
+          "editorMode": "code",
+          "expr": "(100 * (time() - (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"codex\",window=\"primary\"}[7d])) - max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"codex\",window=\"primary\"}[7d])))) / clamp_min(max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"codex\",window=\"primary\"}[7d])), 1)) unless on (executor, window) (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"codex\",window=\"primary\"}[7d])) < time())",
+          "legendFormat": "Even line",
+          "range": true,
+          "refId": "B"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 60
+              },
+              {
+                "color": "red",
+                "value": 85
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Used"
+            },
+            "properties": [
+              {
+                "id": "custom.drawStyle",
+                "value": "line"
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 14
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Even line"
+            },
+            "properties": [
+              {
+                "id": "custom.drawStyle",
+                "value": "line"
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    5,
+                    5
+                  ]
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "AGY",
+      "description": "This chart compares AGY's quota use with an even line from its last reset to 100 percent.",
+      "datasource": "$datasource",
+      "gridPos": {
+        "x": 8,
+        "y": 14,
+        "w": 8,
+        "h": 6
+      },
+      "targets": [
+        {
+          "datasource": "$datasource",
+          "editorMode": "code",
+          "expr": "max by (executor, window) (last_over_time(agent_quota_used_percent{executor=\"agy\"}[6h])) unless on (executor, window) (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"agy\"}[7d])) < time())",
+          "legendFormat": "Used",
+          "range": true,
+          "refId": "A"
+        },
+        {
+          "datasource": "$datasource",
+          "editorMode": "code",
+          "expr": "(100 * (time() - (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"agy\"}[7d])) - max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"agy\"}[7d])))) / clamp_min(max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"agy\"}[7d])), 1)) unless on (executor, window) (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"agy\"}[7d])) < time())",
+          "legendFormat": "Even line",
+          "range": true,
+          "refId": "B"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 60
+              },
+              {
+                "color": "red",
+                "value": 85
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Used"
+            },
+            "properties": [
+              {
+                "id": "custom.drawStyle",
+                "value": "line"
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 14
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Even line"
+            },
+            "properties": [
+              {
+                "id": "custom.drawStyle",
+                "value": "line"
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    5,
+                    5
+                  ]
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 32,
+      "type": "row",
+      "title": "Our own models",
+      "description": "Duty and waiting requests for each serving lane, in the fixed lane order.",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 20,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "id": 33,
+      "type": "stat",
+      "title": "Duty last hour per lane",
+      "description": "Average duty cycle during the last hour, shown as a percentage. Missing lane samples remain no data.",
+      "datasource": "$datasource",
+      "gridPos": {
+        "x": 0,
+        "y": 21,
+        "w": 12,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": "$datasource",
+          "editorMode": "code",
+          "expr": "100 * avg_over_time(accelerator:slot_duty_cycle:ratio{accelerator=\"gpu-primary\",provenance!=\"proxy\"}[1h])",
+          "legendFormat": "gpu-primary",
+          "instant": true,
+          "range": false,
+          "refId": "A"
+        },
+        {
+          "datasource": "$datasource",
+          "editorMode": "code",
+          "expr": "100 * avg_over_time(accelerator:slot_duty_cycle:ratio{accelerator=\"gpu-secondary\",provenance!=\"proxy\"}[1h])",
+          "legendFormat": "gpu-secondary",
+          "instant": true,
+          "range": false,
+          "refId": "B"
+        },
+        {
+          "datasource": "$datasource",
+          "editorMode": "code",
+          "expr": "100 * avg_over_time(accelerator:slot_duty_cycle:ratio{accelerator=\"mac-cluster\",provenance!=\"proxy\"}[1h])",
+          "legendFormat": "mac-cluster",
+          "instant": true,
+          "range": false,
+          "refId": "C"
+        },
+        {
+          "datasource": "$datasource",
+          "editorMode": "code",
+          "expr": "100 * avg_over_time(accelerator:slot_duty_cycle:ratio{accelerator=\"mac-primary\",provenance!=\"proxy\"}[1h])",
+          "legendFormat": "mac-primary",
+          "instant": true,
+          "range": false,
+          "refId": "D"
+        },
+        {
+          "datasource": "$datasource",
+          "editorMode": "code",
+          "expr": "100 * avg_over_time(accelerator:slot_duty_cycle:ratio{accelerator=\"mac-secondary\",provenance!=\"proxy\"}[1h])",
+          "legendFormat": "mac-secondary",
+          "instant": true,
+          "range": false,
+          "refId": "E"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "decimals": 1,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 25
+              },
+              {
+                "color": "green",
+                "value": 50
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "orientation": "horizontal",
+        "textMode": "value_and_name",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 34,
+      "type": "stat",
+      "title": "Duty last 24 hours per lane",
+      "description": "Average duty cycle during the last 24 hours, shown as a percentage. Missing lane samples remain no data.",
+      "datasource": "$datasource",
+      "gridPos": {
+        "x": 12,
+        "y": 21,
+        "w": 12,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": "$datasource",
+          "editorMode": "code",
+          "expr": "100 * avg_over_time(accelerator:slot_duty_cycle:ratio{accelerator=\"gpu-primary\",provenance!=\"proxy\"}[24h])",
+          "legendFormat": "gpu-primary",
+          "instant": true,
+          "range": false,
+          "refId": "A"
+        },
+        {
+          "datasource": "$datasource",
+          "editorMode": "code",
+          "expr": "100 * avg_over_time(accelerator:slot_duty_cycle:ratio{accelerator=\"gpu-secondary\",provenance!=\"proxy\"}[24h])",
+          "legendFormat": "gpu-secondary",
+          "instant": true,
+          "range": false,
+          "refId": "B"
+        },
+        {
+          "datasource": "$datasource",
+          "editorMode": "code",
+          "expr": "100 * avg_over_time(accelerator:slot_duty_cycle:ratio{accelerator=\"mac-cluster\",provenance!=\"proxy\"}[24h])",
+          "legendFormat": "mac-cluster",
+          "instant": true,
+          "range": false,
+          "refId": "C"
+        },
+        {
+          "datasource": "$datasource",
+          "editorMode": "code",
+          "expr": "100 * avg_over_time(accelerator:slot_duty_cycle:ratio{accelerator=\"mac-primary\",provenance!=\"proxy\"}[24h])",
+          "legendFormat": "mac-primary",
+          "instant": true,
+          "range": false,
+          "refId": "D"
+        },
+        {
+          "datasource": "$datasource",
+          "editorMode": "code",
+          "expr": "100 * avg_over_time(accelerator:slot_duty_cycle:ratio{accelerator=\"mac-secondary\",provenance!=\"proxy\"}[24h])",
+          "legendFormat": "mac-secondary",
+          "instant": true,
+          "range": false,
+          "refId": "E"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "decimals": 1,
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 25
+              },
+              {
+                "color": "green",
+                "value": 50
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "orientation": "horizontal",
+        "textMode": "value_and_name",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 35,
+      "type": "timeseries",
+      "title": "Duty over time per lane",
+      "description": "Duty cycle per lane over time, with a 50 percent threshold line.",
+      "datasource": "$datasource",
+      "gridPos": {
+        "x": 0,
+        "y": 25,
+        "w": 16,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": "$datasource",
+          "editorMode": "code",
+          "expr": "100 * accelerator:slot_duty_cycle:ratio{accelerator=\"gpu-primary\",provenance!=\"proxy\"}",
+          "legendFormat": "gpu-primary",
+          "instant": false,
+          "range": true,
+          "refId": "A"
+        },
+        {
+          "datasource": "$datasource",
+          "editorMode": "code",
+          "expr": "100 * accelerator:slot_duty_cycle:ratio{accelerator=\"gpu-secondary\",provenance!=\"proxy\"}",
+          "legendFormat": "gpu-secondary",
+          "instant": false,
+          "range": true,
+          "refId": "B"
+        },
+        {
+          "datasource": "$datasource",
+          "editorMode": "code",
+          "expr": "100 * accelerator:slot_duty_cycle:ratio{accelerator=\"mac-cluster\",provenance!=\"proxy\"}",
+          "legendFormat": "mac-cluster",
+          "instant": false,
+          "range": true,
+          "refId": "C"
+        },
+        {
+          "datasource": "$datasource",
+          "editorMode": "code",
+          "expr": "100 * accelerator:slot_duty_cycle:ratio{accelerator=\"mac-primary\",provenance!=\"proxy\"}",
+          "legendFormat": "mac-primary",
+          "instant": false,
+          "range": true,
+          "refId": "D"
+        },
+        {
+          "datasource": "$datasource",
+          "editorMode": "code",
+          "expr": "100 * accelerator:slot_duty_cycle:ratio{accelerator=\"mac-secondary\",provenance!=\"proxy\"}",
+          "legendFormat": "mac-secondary",
+          "instant": false,
+          "range": true,
+          "refId": "E"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "softMax": 100,
+          "decimals": 1,
+          "noValue": "no data",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 0,
+            "spanNulls": false,
+            "thresholdsStyle": {
+              "mode": "line"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "gray",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 50
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 36,
+      "type": "stat",
+      "title": "Waiting requests per lane",
+      "description": "Current waiting requests by lane. Missing lanes show no data.",
+      "datasource": "$datasource",
+      "gridPos": {
+        "x": 16,
+        "y": 25,
+        "w": 8,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": "$datasource",
+          "editorMode": "code",
+          "expr": "max by (accelerator) (llm:requests_waiting{accelerator=\"gpu-primary\"})",
+          "legendFormat": "gpu-primary",
+          "instant": true,
+          "range": false,
+          "refId": "A"
+        },
+        {
+          "datasource": "$datasource",
+          "editorMode": "code",
+          "expr": "max by (accelerator) (llm:requests_waiting{accelerator=\"gpu-secondary\"})",
+          "legendFormat": "gpu-secondary",
+          "instant": true,
+          "range": false,
+          "refId": "B"
+        },
+        {
+          "datasource": "$datasource",
+          "editorMode": "code",
+          "expr": "max by (accelerator) (llm:requests_waiting{accelerator=\"mac-cluster\"})",
+          "legendFormat": "mac-cluster",
+          "instant": true,
+          "range": false,
+          "refId": "C"
+        },
+        {
+          "datasource": "$datasource",
+          "editorMode": "code",
+          "expr": "max by (accelerator) (llm:requests_waiting{accelerator=\"mac-primary\"})",
+          "legendFormat": "mac-primary",
+          "instant": true,
+          "range": false,
+          "refId": "D"
+        },
+        {
+          "datasource": "$datasource",
+          "editorMode": "code",
+          "expr": "max by (accelerator) (llm:requests_waiting{accelerator=\"mac-secondary\"})",
+          "legendFormat": "mac-secondary",
+          "instant": true,
+          "range": false,
+          "refId": "E"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "decimals": 0,
+          "noValue": "no data"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "orientation": "horizontal",
+        "textMode": "value_and_name",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 14,
+      "type": "row",
+      "title": "Pace",
+      "description": "These panels show recent hourly use, hourly cost, and sessions that spent in the last ten minutes.",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 33,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "id": 15,
+      "type": "timeseries",
+      "title": "Usage per hour against allowed rate",
+      "description": "Bars show each hour's quota use and the line shows the target slope for the current segment.",
+      "datasource": "$datasource",
+      "gridPos": {
+        "x": 0,
+        "y": 34,
         "w": 12,
         "h": 8
       },
       "targets": [
         {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "victoriametrics"
-          },
+          "datasource": "$datasource",
           "editorMode": "code",
-          "expr": "sum(increase(claude_jsonl_cache_read_tokens_total[6h])) / sum(increase(claude_jsonl_messages_total[6h]))",
-          "legendFormat": "tokens per message",
+          "expr": "(clamp_min(delta(((max by (executor, window) (last_over_time(agent_quota_used_percent{executor=\"claude\",window=\"seven_day\"}[6h])) unless on (executor, window) (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) < time())))[1h:5m]), 0) * ((time() - (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) - max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])))) / 3600 >= bool 1)) + ((max by (executor, window) (last_over_time(agent_quota_used_percent{executor=\"claude\",window=\"seven_day\"}[6h])) unless on (executor, window) (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) < time())) / clamp_min((time() - (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) - max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])))) / 3600, 1) * ((time() - (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) - max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])))) / 3600 < bool 1))",
+          "legendFormat": "Use per hour",
           "range": true,
-          "instant": false,
+          "refId": "A",
+          "interval": "1h"
+        },
+        {
+          "datasource": "$datasource",
+          "editorMode": "code",
+          "expr": "(($target_pct / clamp_min($target_hours, 0.001)) * ((time() - (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) - max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])))) / 3600 < bool $target_hours)) + (((100 - $target_pct) / clamp_min((max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) / 3600) - $target_hours, 0.001)) * ((time() - (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) - max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])))) / 3600 >= bool $target_hours))",
+          "legendFormat": "Allowed rate",
+          "range": true,
+          "refId": "B",
+          "interval": "1h"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 2,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 3
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Use per hour"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              },
+              {
+                "id": "custom.drawStyle",
+                "value": "bars"
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 80
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Allowed rate"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              },
+              {
+                "id": "custom.drawStyle",
+                "value": "line"
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 2
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "timeFrom": "now-6h"
+    },
+    {
+      "id": 16,
+      "type": "state-timeline",
+      "title": "Cost by hour",
+      "description": "Each time block shows tracked USD cost for one hour across the selected days.",
+      "datasource": "$datasource",
+      "gridPos": {
+        "x": 12,
+        "y": 34,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": "$datasource",
+          "editorMode": "code",
+          "expr": "sum(increase(claude_code_cost_usage_total[1h]))",
+          "legendFormat": "Hourly cost",
+          "range": true,
+          "refId": "A",
+          "interval": "1h"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "decimals": 3,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 5
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "alignValue": "left",
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "mergeValues": true,
+        "rowHeight": 0.9,
+        "showValue": "always",
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 17,
+      "type": "stat",
+      "title": "Sessions with cost, 10m",
+      "description": "This count includes sessions with a positive cost increase in the last ten minutes.",
+      "datasource": "$datasource",
+      "gridPos": {
+        "x": 20,
+        "y": 34,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": "$datasource",
+          "editorMode": "code",
+          "expr": "(count(sum by (session_id) (increase(claude_code_cost_usage_total[10m])) > 0) or vector(0))",
+          "legendFormat": "Sessions",
+          "range": false,
+          "refId": "A",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 3
+              },
+              {
+                "color": "red",
+                "value": 10
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      }
+    },
+    {
+      "id": 18,
+      "type": "row",
+      "title": "Where it goes",
+      "description": "These panels show the token mix, top sessions, effort and host costs, cached context, and startup context by repository.",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 42,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "id": 19,
+      "type": "timeseries",
+      "title": "Estimated cost share by token type",
+      "description": "Each hour splits model cost by token counts, so read the stacks as a mix estimate instead of exact per-type billing.",
+      "datasource": "$datasource",
+      "gridPos": {
+        "x": 0,
+        "y": 43,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": "$datasource",
+          "editorMode": "code",
+          "expr": "sum(sum by (model) (increase(claude_code_cost_usage_total[1h])) * on (model) (sum by (model) (increase(claude_code_token_usage_total{type=\"cacheRead\"}[1h])) / on (model) sum by (model) (increase(claude_code_token_usage_total[1h]))))",
+          "legendFormat": "Reading context back",
+          "range": true,
+          "refId": "A",
+          "interval": "1h"
+        },
+        {
+          "datasource": "$datasource",
+          "editorMode": "code",
+          "expr": "sum(sum by (model) (increase(claude_code_cost_usage_total[1h])) * on (model) (sum by (model) (increase(claude_code_token_usage_total{type=\"cacheCreation\"}[1h])) / on (model) sum by (model) (increase(claude_code_token_usage_total[1h]))))",
+          "legendFormat": "Writing context",
+          "range": true,
+          "refId": "B",
+          "interval": "1h"
+        },
+        {
+          "datasource": "$datasource",
+          "editorMode": "code",
+          "expr": "sum(sum by (model) (increase(claude_code_cost_usage_total[1h])) * on (model) (sum by (model) (increase(claude_code_token_usage_total{type=\"input\"}[1h])) / on (model) sum by (model) (increase(claude_code_token_usage_total[1h]))))",
+          "legendFormat": "Input",
+          "range": true,
+          "refId": "C",
+          "interval": "1h"
+        },
+        {
+          "datasource": "$datasource",
+          "editorMode": "code",
+          "expr": "sum(sum by (model) (increase(claude_code_cost_usage_total[1h])) * on (model) (sum by (model) (increase(claude_code_token_usage_total{type=\"output\"}[1h])) / on (model) sum by (model) (increase(claude_code_token_usage_total[1h]))))",
+          "legendFormat": "Output",
+          "range": true,
+          "refId": "D",
+          "interval": "1h"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "decimals": 3,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 5
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 20,
+      "type": "bargauge",
+      "title": "Top 10 sessions by cost",
+      "description": "Bars rank sessions by tracked USD cost over the selected week.",
+      "datasource": "$datasource",
+      "gridPos": {
+        "x": 12,
+        "y": 43,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": "$datasource",
+          "editorMode": "code",
+          "expr": "topk(10, sum by (session_id) (increase(claude_code_cost_usage_total[$__range])))",
+          "legendFormat": "{{session_id}}",
+          "range": false,
+          "refId": "A",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "decimals": 2,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 5
+              },
+              {
+                "color": "red",
+                "value": 20
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "displayMode": "basic",
+        "minVizHeight": 10,
+        "minVizWidth": 0,
+        "namePlacement": "auto",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": true
+        },
+        "showUnfilled": true,
+        "sizing": "auto",
+        "valueMode": "color"
+      }
+    },
+    {
+      "id": 21,
+      "type": "timeseries",
+      "title": "Cost by effort",
+      "description": "Each line shows tracked USD cost for one reasoning-effort tier over the selected week.",
+      "datasource": "$datasource",
+      "gridPos": {
+        "x": 0,
+        "y": 51,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "datasource": "$datasource",
+          "editorMode": "code",
+          "expr": "sum by (effort) (increase(claude_code_cost_usage_total[$__range]))",
+          "legendFormat": "{{effort}}",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "decimals": 2,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 5
+              },
+              {
+                "color": "red",
+                "value": 20
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 22,
+      "type": "timeseries",
+      "title": "Cost by host",
+      "description": "Each line shows tracked USD cost grouped by the host name label over the selected week.",
+      "datasource": "$datasource",
+      "gridPos": {
+        "x": 12,
+        "y": 51,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "datasource": "$datasource",
+          "editorMode": "code",
+          "expr": "sum by (host_name) (increase(claude_code_cost_usage_total[$__range]))",
+          "legendFormat": "{{host_name}}",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "decimals": 2,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 5
+              },
+              {
+                "color": "red",
+                "value": 20
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 23,
+      "type": "timeseries",
+      "title": "Cached tokens per message, 6 hours",
+      "description": "Context that Claude sends again with each message, from the session-log ETL; the dashed line is the alert limit.",
+      "datasource": "$datasource",
+      "gridPos": {
+        "x": 0,
+        "y": 58,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": "$datasource",
+          "editorMode": "code",
+          "expr": "sum(increase(claude_jsonl_cache_read_tokens_total[6h])) / clamp_min(sum(increase(claude_jsonl_messages_total[6h])), 1)",
+          "legendFormat": "Cached tokens/message",
+          "range": true,
           "refId": "A"
         }
       ],
@@ -847,11 +2009,12 @@
       },
       "options": {
         "legend": {
-          "displayMode": "table",
-          "placement": "right",
           "calcs": [
             "lastNotNull"
-          ]
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
         },
         "tooltip": {
           "mode": "multi",
@@ -860,31 +2023,24 @@
       }
     },
     {
-      "id": 14,
+      "id": 24,
       "type": "timeseries",
       "title": "Startup context by repository",
-      "description": "Bytes added to a main session before its first message, for the ten largest repositories. The dashed line is the alert limit.",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "victoriametrics"
-      },
+      "description": "Bytes added to a main session before its first message, for the ten largest repositories; the dashed line is the alert limit.",
+      "datasource": "$datasource",
       "gridPos": {
         "x": 12,
-        "y": 29,
+        "y": 58,
         "w": 12,
         "h": 8
       },
       "targets": [
         {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "victoriametrics"
-          },
+          "datasource": "$datasource",
           "editorMode": "code",
           "expr": "topk(10, max by (repo) (sum by (repo, agent) (last_over_time(claude_jsonl_baseline_injection_bytes{agent=\"main\"}[1d]))))",
           "legendFormat": "{{repo}}",
           "range": true,
-          "instant": false,
           "refId": "A"
         }
       ],
@@ -921,17 +2077,693 @@
       },
       "options": {
         "legend": {
-          "displayMode": "table",
-          "placement": "right",
           "calcs": [
             "lastNotNull"
-          ]
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
         },
         "tooltip": {
           "mode": "multi",
           "sort": "desc"
         }
       }
+    },
+    {
+      "id": 25,
+      "type": "row",
+      "title": "What works",
+      "description": "These panels compare cost with finished work and show which launches ended with an ok outcome.",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 66,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "id": 26,
+      "type": "stat",
+      "title": "Cost per commit, 24h",
+      "description": "This divides tracked USD cost by commits recorded during the last day.",
+      "datasource": "$datasource",
+      "gridPos": {
+        "x": 0,
+        "y": 67,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": "$datasource",
+          "editorMode": "code",
+          "expr": "sum(increase(claude_code_cost_usage_total[24h])) / (sum(increase(claude_code_commit_count_total[24h])) > 0)",
+          "legendFormat": "USD/commit",
+          "range": false,
+          "refId": "A",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "decimals": 2,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 5
+              },
+              {
+                "color": "red",
+                "value": 20
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      }
+    },
+    {
+      "id": 27,
+      "type": "stat",
+      "title": "Cost per pull request, 24h",
+      "description": "This divides tracked USD cost by pull requests recorded during the last day.",
+      "datasource": "$datasource",
+      "gridPos": {
+        "x": 6,
+        "y": 67,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": "$datasource",
+          "editorMode": "code",
+          "expr": "sum(increase(claude_code_cost_usage_total[24h])) / (sum(increase(claude_code_pull_request_count_total[24h])) > 0)",
+          "legendFormat": "USD/PR",
+          "range": false,
+          "refId": "A",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "decimals": 2,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 5
+              },
+              {
+                "color": "red",
+                "value": 20
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      }
+    },
+    {
+      "id": 28,
+      "type": "stat",
+      "title": "Cache-read tokens per output token, 24h",
+      "description": "This ratio compares context read back with generated output over the last day.",
+      "datasource": "$datasource",
+      "gridPos": {
+        "x": 12,
+        "y": 67,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": "$datasource",
+          "editorMode": "code",
+          "expr": "sum(increase(claude_code_token_usage_total{type=\"cacheRead\"}[24h])) / (sum(increase(claude_code_token_usage_total{type=\"output\"}[24h])) > 0)",
+          "legendFormat": "Tokens/output",
+          "range": false,
+          "refId": "A",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 2,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 2
+              },
+              {
+                "color": "red",
+                "value": 5
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      }
+    },
+    {
+      "id": 29,
+      "type": "stat",
+      "title": "Launches ended ok, 24h",
+      "description": "This is the share of recorded launches whose outcome was ok during the last day.",
+      "datasource": "$datasource",
+      "gridPos": {
+        "x": 18,
+        "y": 67,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": "$datasource",
+          "editorMode": "code",
+          "expr": "((sum(increase(agent_launch_events{outcome=\"ok\"}[24h])) or vector(0)) / clamp_min((sum(increase(agent_launch_events[24h])) or vector(0)), 1))",
+          "legendFormat": "Ok share",
+          "range": false,
+          "refId": "A",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "decimals": 1,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 0.8
+              },
+              {
+                "color": "red",
+                "value": 0.95
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      }
+    },
+    {
+      "id": 30,
+      "type": "timeseries",
+      "title": "Launches by executor and outcome, 24h",
+      "description": "Lines show recorded launches for each executor and outcome over the last day.",
+      "datasource": "$datasource",
+      "gridPos": {
+        "x": 0,
+        "y": 71,
+        "w": 24,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": "$datasource",
+          "editorMode": "code",
+          "expr": "sum by (executor, outcome) (increase(agent_launch_events[24h]))",
+          "legendFormat": "{{executor}} / {{outcome}}",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 10
+              },
+              {
+                "color": "red",
+                "value": 50
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 31,
+      "type": "row",
+      "title": "Money",
+      "description": "These collapsed panels summarize API-equivalent cost for the selected week.",
+      "collapsed": true,
+      "gridPos": {
+        "x": 0,
+        "y": 79,
+        "w": 24,
+        "h": 1
+      },
+      "panels": [
+        {
+          "id": 32,
+          "type": "stat",
+          "title": "API-equivalent spend",
+          "description": "This is the selected week's usage valued at API rates.",
+          "datasource": "$datasource",
+          "gridPos": {
+            "x": 0,
+            "y": 67,
+            "w": 6,
+            "h": 4
+          },
+          "targets": [
+            {
+              "datasource": "$datasource",
+              "editorMode": "code",
+              "expr": "sum(increase(claude_code_cost_usage_total[$__range]))",
+              "legendFormat": "USD",
+              "range": false,
+              "refId": "A",
+              "instant": true
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "currencyUSD",
+              "decimals": 2,
+              "color": {
+                "mode": "thresholds"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 25
+                  },
+                  {
+                    "color": "red",
+                    "value": 100
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "justifyMode": "auto",
+            "orientation": "auto",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "auto"
+          }
+        },
+        {
+          "id": 33,
+          "type": "stat",
+          "title": "Average spend per day",
+          "description": "This is the average daily API-equivalent spend across the selected week.",
+          "datasource": "$datasource",
+          "gridPos": {
+            "x": 6,
+            "y": 67,
+            "w": 6,
+            "h": 4
+          },
+          "targets": [
+            {
+              "datasource": "$datasource",
+              "editorMode": "code",
+              "expr": "sum(rate(claude_code_cost_usage_total[$__range])) * 86400",
+              "legendFormat": "USD/day",
+              "range": false,
+              "refId": "A",
+              "instant": true
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "currencyUSD",
+              "decimals": 2,
+              "color": {
+                "mode": "thresholds"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 10
+                  },
+                  {
+                    "color": "red",
+                    "value": 40
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "justifyMode": "auto",
+            "orientation": "auto",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "auto"
+          }
+        },
+        {
+          "id": 34,
+          "type": "stat",
+          "title": "Projected 30 days",
+          "description": "This extends the selected week's average daily API-equivalent spend across thirty days.",
+          "datasource": "$datasource",
+          "gridPos": {
+            "x": 12,
+            "y": 67,
+            "w": 6,
+            "h": 4
+          },
+          "targets": [
+            {
+              "datasource": "$datasource",
+              "editorMode": "code",
+              "expr": "sum(rate(claude_code_cost_usage_total[$__range])) * 86400 * 30",
+              "legendFormat": "USD/30d",
+              "range": false,
+              "refId": "A",
+              "instant": true
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "currencyUSD",
+              "decimals": 2,
+              "color": {
+                "mode": "thresholds"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 100
+                  },
+                  {
+                    "color": "red",
+                    "value": 400
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "justifyMode": "auto",
+            "orientation": "auto",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "auto"
+          }
+        },
+        {
+          "id": 35,
+          "type": "timeseries",
+          "title": "Spend by model",
+          "description": "Each line shows API-equivalent USD cost for one model over the selected week.",
+          "datasource": "$datasource",
+          "gridPos": {
+            "x": 18,
+            "y": 67,
+            "w": 6,
+            "h": 8
+          },
+          "targets": [
+            {
+              "datasource": "$datasource",
+              "editorMode": "code",
+              "expr": "sum by (model) (increase(claude_code_cost_usage_total[$__range]))",
+              "legendFormat": "{{model}}",
+              "range": true,
+              "refId": "A"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "currencyUSD",
+              "decimals": 2,
+              "color": {
+                "mode": "palette-classic"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 5
+                  },
+                  {
+                    "color": "red",
+                    "value": 20
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "displayMode": "table",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          }
+        },
+        {
+          "id": 36,
+          "type": "timeseries",
+          "title": "Spend by query source",
+          "description": "Each line shows API-equivalent USD cost by originating query source over the selected week.",
+          "datasource": "$datasource",
+          "gridPos": {
+            "x": 0,
+            "y": 75,
+            "w": 24,
+            "h": 8
+          },
+          "targets": [
+            {
+              "datasource": "$datasource",
+              "editorMode": "code",
+              "expr": "sum by (query_source) (increase(claude_code_cost_usage_total[$__range]))",
+              "legendFormat": "{{query_source}}",
+              "range": true,
+              "refId": "A"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "currencyUSD",
+              "decimals": 2,
+              "color": {
+                "mode": "palette-classic"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 5
+                  },
+                  {
+                    "color": "red",
+                    "value": 20
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "displayMode": "table",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          }
+        }
+      ]
     }
   ]
 }
