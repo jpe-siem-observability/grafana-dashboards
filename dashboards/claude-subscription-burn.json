@@ -1657,7 +1657,7 @@
       "id": 18,
       "type": "row",
       "title": "Where it goes",
-      "description": "These panels show the token mix, top sessions, effort and host costs, cached context, and startup context by repository.",
+      "description": "These panels show the token mix, top sessions, effort and host costs, cached context, startup context by repository, and wasted cache share by reason.",
       "collapsed": false,
       "gridPos": {
         "x": 0,
@@ -1675,7 +1675,7 @@
       "gridPos": {
         "x": 0,
         "y": 43,
-        "w": 12,
+        "w": 8,
         "h": 8
       },
       "targets": [
@@ -1765,9 +1765,9 @@
       "description": "Bars rank sessions by tracked USD cost over the selected week.",
       "datasource": "$datasource",
       "gridPos": {
-        "x": 12,
+        "x": 8,
         "y": 43,
-        "w": 12,
+        "w": 8,
         "h": 8
       },
       "targets": [
@@ -1824,6 +1824,54 @@
         "showUnfilled": true,
         "sizing": "auto",
         "valueMode": "color"
+      }
+    },
+    {
+      "id": 37,
+      "type": "timeseries",
+      "title": "Wasted share of cache writes over 24 hours by reason",
+      "description": "Each line shows wasted cache creation tokens by reason as a share of all cache creation tokens over the preceding 24 hours. A missing reason is 0 only when the total cache-write series exists; otherwise there is no data.",
+      "datasource": "$datasource",
+      "gridPos": {
+        "x": 16,
+        "y": 43,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": "$datasource",
+          "editorMode": "code",
+          "expr": "(sum by (reason) (increase(claude_jsonl_cache_waste_tokens_total[24h])) or label_replace(0 * sum(increase(claude_jsonl_cache_creation_tokens_total[24h])), \"reason\", \"compacted_under_10m\", \"\", \"\") or label_replace(0 * sum(increase(claude_jsonl_cache_creation_tokens_total[24h])), \"reason\", \"expired_over_1h\", \"\", \"\") or label_replace(0 * sum(increase(claude_jsonl_cache_creation_tokens_total[24h])), \"reason\", \"prefix_changed\", \"\", \"\")) / clamp_min(sum(increase(claude_jsonl_cache_creation_tokens_total[24h])), 1) * 100",
+          "legendFormat": "{{reason}}",
+          "range": true,
+          "refId": "A",
+          "interval": "1h"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
       }
     },
     {

@@ -712,6 +712,225 @@
           "mode": "multi"
         }
       }
+    },
+    {
+      "id": 13,
+      "type": "row",
+      "title": "Wasted cache writes",
+      "description": "These panels show cache creation tokens wasted by compaction, long pauses, or prefix changes.",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 39,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "id": 14,
+      "type": "stat",
+      "title": "Wasted share of cache writes",
+      "description": "Share of cache creation tokens wasted in the selected range. Shows 0 when total cache writes exist but wasted writes do not; otherwise there is no data.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 40,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "(sum(increase(claude_jsonl_cache_waste_tokens_total[$__range])) or (0 * sum(increase(claude_jsonl_cache_creation_tokens_total[$__range])))) / clamp_min(sum(increase(claude_jsonl_cache_creation_tokens_total[$__range])), 1)",
+          "legendFormat": "",
+          "range": false,
+          "instant": true,
+          "refId": "A"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "textMode": "auto",
+        "colorMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "transformations": null
+    },
+    {
+      "id": 15,
+      "type": "timeseries",
+      "title": "Wasted cache tokens per hour by reason",
+      "description": "Each line shows wasted cache creation tokens in a rolling one-hour window, split by the reason the write was wasted.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 40,
+        "w": 18,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "sum by (reason) (increase(claude_jsonl_cache_waste_tokens_total[1h]))",
+          "legendFormat": "{{reason}}",
+          "range": true,
+          "instant": false,
+          "refId": "A"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": [
+            "sum"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "fillOpacity": 25,
+            "lineWidth": 1,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "normal"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "transformations": null
+    },
+    {
+      "id": 16,
+      "type": "table",
+      "title": "Top 20 sessions by wasted tokens",
+      "description": "Shows every waste reason for the 20 sessions with the most wasted cache tokens in the selected range. Recommendation maps a copy of the reason label.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 48,
+        "w": 24,
+        "h": 10
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "label_replace(sum by (session, repo, host, reason) (increase(claude_jsonl_cache_waste_tokens_total[$__range])) and on (session, repo, host) topk(20, sum by (session, repo, host) (increase(claude_jsonl_cache_waste_tokens_total[$__range]))), \"recommendation\", \"$1\", \"reason\", \"(.*)\")",
+          "legendFormat": "{{session}}",
+          "range": false,
+          "instant": true,
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Recommendation"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "compacted_under_10m": {
+                        "text": "Start a fresh session from a state file, or raise the compaction window",
+                        "index": 0
+                      },
+                      "expired_over_1h": {
+                        "text": "Write a state file before a long pause and start fresh",
+                        "index": 1
+                      },
+                      "prefix_changed": {
+                        "text": "Keep model, effort and tools fixed during a session",
+                        "index": 2
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true
+      },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "indexByName": {
+              "session": 0,
+              "repo": 1,
+              "host": 2,
+              "reason": 3,
+              "Value": 4,
+              "recommendation": 5
+            },
+            "renameByName": {
+              "Value": "tokens",
+              "recommendation": "Recommendation"
+            }
+          }
+        }
+      ]
     }
   ]
 }

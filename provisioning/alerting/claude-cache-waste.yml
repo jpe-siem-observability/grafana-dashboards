@@ -1,0 +1,128 @@
+apiVersion: 1
+groups:
+  - orgId: 1
+    name: claude-cache-waste
+    folder: Alerting
+    interval: 5m
+    rules:
+      - uid: claude-cache-waste-compacted-under-10m
+        title: Claude cache writes compacted away within 10 minutes
+        condition: B
+        for: 30m
+        noDataState: OK
+        execErrState: Error
+        labels:
+          severity: warning
+          ntfy: "true"
+        annotations:
+          summary: >-
+            {{ printf "%.0f" $values.A.Value }} tokens were written to the
+            cache and compacted away again within 10 minutes. Recommendation:
+            Start a fresh session from a state file, or raise the compaction window
+          description: >-
+            Wasted Claude cache-write tokens in the last 24 hours.
+            See /d/claude-subscription-burn.
+          __dashboardUid__: claude-subscription-burn
+          __panelId__: "37"
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 86400
+              to: 0
+            datasourceUid: victoriametrics
+            model:
+              editorMode: code
+              expr: sum(increase(claude_jsonl_cache_waste_tokens_total{reason="compacted_under_10m"}[24h]))
+              instant: true
+              range: false
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 0
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: math
+              expression: $A > 2000000
+              refId: B
+      - uid: claude-cache-waste-expired-over-1h
+        title: Claude cache writes repeated after a pause over one hour
+        condition: B
+        for: 30m
+        noDataState: OK
+        execErrState: Error
+        labels:
+          severity: warning
+          ntfy: "true"
+        annotations:
+          summary: >-
+            {{ printf "%.0f" $values.A.Value }} tokens were written again after
+            the session paused for more than one hour. Recommendation: Write a
+            state file before a long pause and start fresh
+          description: >-
+            Wasted Claude cache-write tokens in the last 24 hours.
+            See /d/claude-subscription-burn.
+          __dashboardUid__: claude-subscription-burn
+          __panelId__: "37"
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 86400
+              to: 0
+            datasourceUid: victoriametrics
+            model:
+              editorMode: code
+              expr: sum(increase(claude_jsonl_cache_waste_tokens_total{reason="expired_over_1h"}[24h]))
+              instant: true
+              range: false
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 0
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: math
+              expression: $A > 10000000
+              refId: B
+      - uid: claude-cache-waste-prefix-changed
+        title: Claude cache prefix changed within an hour
+        condition: B
+        for: 30m
+        noDataState: OK
+        execErrState: Error
+        labels:
+          severity: warning
+          ntfy: "true"
+        annotations:
+          summary: >-
+            {{ printf "%.0f" $values.A.Value }} tokens were written after the
+            cached context prefix changed within one hour, for example after a
+            model, effort, or tool change. Recommendation: Keep model, effort and
+            tools fixed during a session
+          description: >-
+            Wasted Claude cache-write tokens in the last 24 hours.
+            See /d/claude-subscription-burn.
+          __dashboardUid__: claude-subscription-burn
+          __panelId__: "37"
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 86400
+              to: 0
+            datasourceUid: victoriametrics
+            model:
+              editorMode: code
+              expr: sum(increase(claude_jsonl_cache_waste_tokens_total{reason="prefix_changed"}[24h]))
+              instant: true
+              range: false
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 0
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: math
+              expression: $A > 2000000
+              refId: B
