@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.73.1](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.73.0...v1.73.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* **alerting:** print the goal line of the hourly duty report ([#298](https://github.com/jpe-siem-observability/grafana-dashboards/issues/298)) ([500b2d8](https://github.com/jpe-siem-observability/grafana-dashboards/commit/500b2d8921dee07c17b0f7ed29a7a0ca7a3caf63))
+
 ## [1.73.0](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.72.1...v1.73.0) (2026-12-26)
 
 
