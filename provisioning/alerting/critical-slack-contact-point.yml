@@ -121,7 +121,7 @@ templates:
       {{- end -}}
       {{- end -}}
       {{- end -}}
-      {{- printf "Goal: gpu-primary, gpu-secondary, and mac-cluster each average at least 50% over 24 hours." -}}
+      {{- "Goal: gpu-primary, gpu-secondary, and mac-cluster each average at least 50% over 24 hours." -}}
       {{- end }}
 contactPoints:
   - orgId: 1
