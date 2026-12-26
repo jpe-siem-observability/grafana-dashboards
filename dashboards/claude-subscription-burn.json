@@ -127,7 +127,7 @@
         {
           "datasource": "$datasource",
           "editorMode": "code",
-          "expr": "max by (executor, window) (last_over_time(agent_quota_used_percent{executor=\"claude\",window=\"seven_day\"}[6h])) unless on (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d]) < time())",
+          "expr": "max by (executor, window) (last_over_time(agent_quota_used_percent{executor=\"claude\",window=\"seven_day\"}[6h])) unless on (executor, window) (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) < time())",
           "legendFormat": "Used",
           "range": false,
           "refId": "A",
@@ -192,7 +192,7 @@
         {
           "datasource": "$datasource",
           "editorMode": "code",
-          "expr": "(clamp_max($target_pct * (time() - (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d]) - last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d]))) / 3600 / clamp_min($target_hours, 0.001), $target_pct) + clamp_min((100 - $target_pct) * ((time() - (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d]) - last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d]))) / 3600 - $target_hours) / clamp_min((last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d]) / 3600) - $target_hours, 0.001), 0)) unless on (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d]) < time())",
+          "expr": "(clamp_max($target_pct * (time() - (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) - max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])))) / 3600 / clamp_min($target_hours, 0.001), $target_pct) + clamp_min((100 - $target_pct) * ((time() - (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) - max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])))) / 3600 - $target_hours) / clamp_min((max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) / 3600) - $target_hours, 0.001), 0)) unless on (executor, window) (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) < time())",
           "legendFormat": "Line",
           "range": false,
           "refId": "A",
@@ -257,7 +257,7 @@
         {
           "datasource": "$datasource",
           "editorMode": "code",
-          "expr": "(max by (executor, window) (last_over_time(agent_quota_used_percent{executor=\"claude\",window=\"seven_day\"}[6h])) unless on (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d]) < time())) - ((clamp_max($target_pct * (time() - (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d]) - last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d]))) / 3600 / clamp_min($target_hours, 0.001), $target_pct) + clamp_min((100 - $target_pct) * ((time() - (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d]) - last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d]))) / 3600 - $target_hours) / clamp_min((last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d]) / 3600) - $target_hours, 0.001), 0)) unless on (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d]) < time()))",
+          "expr": "(max by (executor, window) (last_over_time(agent_quota_used_percent{executor=\"claude\",window=\"seven_day\"}[6h])) unless on (executor, window) (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) < time())) - ((clamp_max($target_pct * (time() - (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) - max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])))) / 3600 / clamp_min($target_hours, 0.001), $target_pct) + clamp_min((100 - $target_pct) * ((time() - (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) - max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])))) / 3600 - $target_hours) / clamp_min((max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) / 3600) - $target_hours, 0.001), 0)) unless on (executor, window) (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) < time()))",
           "legendFormat": "Difference",
           "range": false,
           "refId": "A",
@@ -322,7 +322,7 @@
         {
           "datasource": "$datasource",
           "editorMode": "code",
-          "expr": "clamp_min((max by (executor, window) (last_over_time(agent_quota_used_percent{executor=\"claude\",window=\"seven_day\"}[6h])) unless on (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d]) < time())) - ((clamp_max($target_pct * (time() - (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d]) - last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d]))) / 3600 / clamp_min($target_hours, 0.001), $target_pct) + clamp_min((100 - $target_pct) * ((time() - (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d]) - last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d]))) / 3600 - $target_hours) / clamp_min((last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d]) / 3600) - $target_hours, 0.001), 0)) unless on (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d]) < time())), 0) / clamp_min((($target_pct / clamp_min($target_hours, 0.001)) * ((time() - (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d]) - last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d]))) / 3600 < bool $target_hours)) + (((100 - $target_pct) / clamp_min((last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d]) / 3600) - $target_hours, 0.001)) * ((time() - (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d]) - last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d]))) / 3600 >= bool $target_hours)), 0.001)",
+          "expr": "clamp_min((max by (executor, window) (last_over_time(agent_quota_used_percent{executor=\"claude\",window=\"seven_day\"}[6h])) unless on (executor, window) (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) < time())) - ((clamp_max($target_pct * (time() - (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) - max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])))) / 3600 / clamp_min($target_hours, 0.001), $target_pct) + clamp_min((100 - $target_pct) * ((time() - (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) - max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])))) / 3600 - $target_hours) / clamp_min((max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) / 3600) - $target_hours, 0.001), 0)) unless on (executor, window) (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) < time())), 0) / clamp_min((($target_pct / clamp_min($target_hours, 0.001)) * ((time() - (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) - max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])))) / 3600 < bool $target_hours)) + (((100 - $target_pct) / clamp_min((max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) / 3600) - $target_hours, 0.001)) * ((time() - (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) - max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])))) / 3600 >= bool $target_hours)), 0.001)",
           "legendFormat": "Hours",
           "range": false,
           "refId": "A",
@@ -387,7 +387,7 @@
         {
           "datasource": "$datasource",
           "editorMode": "code",
-          "expr": "(clamp_min(delta(((max by (executor, window) (last_over_time(agent_quota_used_percent{executor=\"claude\",window=\"seven_day\"}[6h])) unless on (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d]) < time())))[6h:5m]), 0) / 6 * ((time() - (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d]) - last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d]))) / 3600 >= bool 6)) + ((max by (executor, window) (last_over_time(agent_quota_used_percent{executor=\"claude\",window=\"seven_day\"}[6h])) unless on (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d]) < time())) / clamp_min((time() - (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d]) - last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d]))) / 3600, 1) * ((time() - (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d]) - last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d]))) / 3600 < bool 6))",
+          "expr": "(clamp_min(delta(((max by (executor, window) (last_over_time(agent_quota_used_percent{executor=\"claude\",window=\"seven_day\"}[6h])) unless on (executor, window) (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) < time())))[6h:5m]), 0) / 6 * ((time() - (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) - max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])))) / 3600 >= bool 6)) + ((max by (executor, window) (last_over_time(agent_quota_used_percent{executor=\"claude\",window=\"seven_day\"}[6h])) unless on (executor, window) (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) < time())) / clamp_min((time() - (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) - max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])))) / 3600, 1) * ((time() - (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) - max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])))) / 3600 < bool 6))",
           "legendFormat": "Observed pp/h",
           "range": false,
           "refId": "A",
@@ -396,7 +396,7 @@
         {
           "datasource": "$datasource",
           "editorMode": "code",
-          "expr": "(($target_pct / clamp_min($target_hours, 0.001)) * ((time() - (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d]) - last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d]))) / 3600 < bool $target_hours)) + (((100 - $target_pct) / clamp_min((last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d]) / 3600) - $target_hours, 0.001)) * ((time() - (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d]) - last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d]))) / 3600 >= bool $target_hours))",
+          "expr": "(($target_pct / clamp_min($target_hours, 0.001)) * ((time() - (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) - max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])))) / 3600 < bool $target_hours)) + (((100 - $target_pct) / clamp_min((max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) / 3600) - $target_hours, 0.001)) * ((time() - (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) - max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])))) / 3600 >= bool $target_hours))",
           "legendFormat": "Allowed pp/h",
           "range": false,
           "refId": "B",
@@ -461,7 +461,7 @@
         {
           "datasource": "$datasource",
           "editorMode": "code",
-          "expr": "((max by (executor, window) (last_over_time(agent_quota_used_percent{executor=\"claude\",window=\"seven_day\"}[6h])) unless on (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d]) < time())) + ((clamp_min(delta(((max by (executor, window) (last_over_time(agent_quota_used_percent{executor=\"claude\",window=\"seven_day\"}[6h])) unless on (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d]) < time())))[24h:15m]), 0) / 24 * ((time() - (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d]) - last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d]))) / 3600 >= bool 24)) + ((max by (executor, window) (last_over_time(agent_quota_used_percent{executor=\"claude\",window=\"seven_day\"}[6h])) unless on (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d]) < time())) / clamp_min((time() - (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d]) - last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d]))) / 3600, 1) * ((time() - (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d]) - last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d]))) / 3600 < bool 24))) * clamp_min($target_hours - (time() - (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d]) - last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d]))) / 3600, 0)) unless on (executor, window) ((time() - (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d]) - last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d]))) / 3600 > $target_hours)",
+          "expr": "((max by (executor, window) (last_over_time(agent_quota_used_percent{executor=\"claude\",window=\"seven_day\"}[6h])) unless on (executor, window) (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) < time())) + ((clamp_min(delta(((max by (executor, window) (last_over_time(agent_quota_used_percent{executor=\"claude\",window=\"seven_day\"}[6h])) unless on (executor, window) (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) < time())))[24h:15m]), 0) / 24 * ((time() - (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) - max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])))) / 3600 >= bool 24)) + ((max by (executor, window) (last_over_time(agent_quota_used_percent{executor=\"claude\",window=\"seven_day\"}[6h])) unless on (executor, window) (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) < time())) / clamp_min((time() - (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) - max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])))) / 3600, 1) * ((time() - (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) - max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])))) / 3600 < bool 24))) * clamp_min($target_hours - (time() - (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) - max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])))) / 3600, 0)) unless on (executor, window) ((time() - (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) - max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])))) / 3600 > $target_hours)",
           "legendFormat": "Projected",
           "range": false,
           "refId": "A",
@@ -526,7 +526,7 @@
         {
           "datasource": "$datasource",
           "editorMode": "code",
-          "expr": "(max by (executor, window) (last_over_time(agent_quota_used_percent{executor=\"claude\",window=\"seven_day\"}[6h])) unless on (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d]) < time())) + ((clamp_min(delta(((max by (executor, window) (last_over_time(agent_quota_used_percent{executor=\"claude\",window=\"seven_day\"}[6h])) unless on (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d]) < time())))[24h:15m]), 0) / 24 * ((time() - (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d]) - last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d]))) / 3600 >= bool 24)) + ((max by (executor, window) (last_over_time(agent_quota_used_percent{executor=\"claude\",window=\"seven_day\"}[6h])) unless on (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d]) < time())) / clamp_min((time() - (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d]) - last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d]))) / 3600, 1) * ((time() - (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d]) - last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d]))) / 3600 < bool 24))) * clamp_min((last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d]) / 3600) - (time() - (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d]) - last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d]))) / 3600, 0)",
+          "expr": "(max by (executor, window) (last_over_time(agent_quota_used_percent{executor=\"claude\",window=\"seven_day\"}[6h])) unless on (executor, window) (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) < time())) + ((clamp_min(delta(((max by (executor, window) (last_over_time(agent_quota_used_percent{executor=\"claude\",window=\"seven_day\"}[6h])) unless on (executor, window) (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) < time())))[24h:15m]), 0) / 24 * ((time() - (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) - max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])))) / 3600 >= bool 24)) + ((max by (executor, window) (last_over_time(agent_quota_used_percent{executor=\"claude\",window=\"seven_day\"}[6h])) unless on (executor, window) (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) < time())) / clamp_min((time() - (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) - max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])))) / 3600, 1) * ((time() - (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) - max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])))) / 3600 < bool 24))) * clamp_min((max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) / 3600) - (time() - (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) - max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])))) / 3600, 0)",
           "legendFormat": "Projected",
           "range": false,
           "refId": "A",
@@ -604,7 +604,7 @@
         {
           "datasource": "$datasource",
           "editorMode": "code",
-          "expr": "max by (executor, window) (last_over_time(agent_quota_used_percent{executor=\"claude\",window=\"seven_day\"}[6h])) unless on (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d]) < time())",
+          "expr": "max by (executor, window) (last_over_time(agent_quota_used_percent{executor=\"claude\",window=\"seven_day\"}[6h])) unless on (executor, window) (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) < time())",
           "legendFormat": "Used",
           "range": true,
           "refId": "A"
@@ -612,7 +612,7 @@
         {
           "datasource": "$datasource",
           "editorMode": "code",
-          "expr": "(clamp_max($target_pct * (time() - (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d]) - last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d]))) / 3600 / clamp_min($target_hours, 0.001), $target_pct) + clamp_min((100 - $target_pct) * ((time() - (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d]) - last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d]))) / 3600 - $target_hours) / clamp_min((last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d]) / 3600) - $target_hours, 0.001), 0)) unless on (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d]) < time())",
+          "expr": "(clamp_max($target_pct * (time() - (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) - max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])))) / 3600 / clamp_min($target_hours, 0.001), $target_pct) + clamp_min((100 - $target_pct) * ((time() - (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) - max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])))) / 3600 - $target_hours) / clamp_min((max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) / 3600) - $target_hours, 0.001), 0)) unless on (executor, window) (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) < time())",
           "legendFormat": "Target line",
           "range": true,
           "refId": "B"
@@ -741,7 +741,7 @@
         {
           "datasource": "$datasource",
           "editorMode": "code",
-          "expr": "max by (executor, window) (last_over_time(agent_quota_used_percent{executor=\"codex\",window=\"primary\"}[6h])) unless on (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"codex\",window=\"primary\"}[7d]) < time())",
+          "expr": "max by (executor, window) (last_over_time(agent_quota_used_percent{executor=\"codex\",window=\"primary\"}[6h])) unless on (executor, window) (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"codex\",window=\"primary\"}[7d])) < time())",
           "legendFormat": "Used",
           "range": true,
           "refId": "A"
@@ -749,7 +749,7 @@
         {
           "datasource": "$datasource",
           "editorMode": "code",
-          "expr": "(100 * (time() - (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"codex\",window=\"primary\"}[7d]) - last_over_time(agent_quota_window_seconds{executor=\"codex\",window=\"primary\"}[7d]))) / clamp_min(last_over_time(agent_quota_window_seconds{executor=\"codex\",window=\"primary\"}[7d]), 1)) unless on (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"codex\",window=\"primary\"}[7d]) < time())",
+          "expr": "(100 * (time() - (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"codex\",window=\"primary\"}[7d])) - max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"codex\",window=\"primary\"}[7d])))) / clamp_min(max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"codex\",window=\"primary\"}[7d])), 1)) unless on (executor, window) (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"codex\",window=\"primary\"}[7d])) < time())",
           "legendFormat": "Even line",
           "range": true,
           "refId": "B"
@@ -864,7 +864,7 @@
         {
           "datasource": "$datasource",
           "editorMode": "code",
-          "expr": "max by (executor, window) (last_over_time(agent_quota_used_percent{executor=\"agy\"}[6h])) unless on (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"agy\"}[7d]) < time())",
+          "expr": "max by (executor, window) (last_over_time(agent_quota_used_percent{executor=\"agy\"}[6h])) unless on (executor, window) (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"agy\"}[7d])) < time())",
           "legendFormat": "Used",
           "range": true,
           "refId": "A"
@@ -872,130 +872,7 @@
         {
           "datasource": "$datasource",
           "editorMode": "code",
-          "expr": "(100 * (time() - (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"agy\"}[7d]) - last_over_time(agent_quota_window_seconds{executor=\"agy\"}[7d]))) / clamp_min(last_over_time(agent_quota_window_seconds{executor=\"agy\"}[7d]), 1)) unless on (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"agy\"}[7d]) < time())",
-          "legendFormat": "Even line",
-          "range": true,
-          "refId": "B"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percent",
-          "decimals": 1,
-          "color": {
-            "mode": "palette-classic"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "yellow",
-                "value": 60
-              },
-              {
-                "color": "red",
-                "value": 85
-              }
-            ]
-          }
-        },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Used"
-            },
-            "properties": [
-              {
-                "id": "custom.drawStyle",
-                "value": "line"
-              },
-              {
-                "id": "custom.fillOpacity",
-                "value": 14
-              },
-              {
-                "id": "custom.lineWidth",
-                "value": 1
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Even line"
-            },
-            "properties": [
-              {
-                "id": "custom.drawStyle",
-                "value": "line"
-              },
-              {
-                "id": "custom.fillOpacity",
-                "value": 0
-              },
-              {
-                "id": "custom.lineStyle",
-                "value": {
-                  "fill": "dash",
-                  "dash": [
-                    5,
-                    5
-                  ]
-                }
-              },
-              {
-                "id": "custom.lineWidth",
-                "value": 1
-              }
-            ]
-          }
-        ]
-      },
-      "options": {
-        "legend": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "displayMode": "table",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      }
-    },
-    {
-      "id": 13,
-      "type": "timeseries",
-      "title": "ZCode",
-      "description": "This chart compares ZCode's quota use with an even line from its last reset to 100 percent.",
-      "datasource": "$datasource",
-      "gridPos": {
-        "x": 16,
-        "y": 14,
-        "w": 8,
-        "h": 6
-      },
-      "targets": [
-        {
-          "datasource": "$datasource",
-          "editorMode": "code",
-          "expr": "max by (executor, window) (last_over_time(agent_quota_used_percent{executor=\"zcode\"}[6h])) unless on (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"zcode\"}[7d]) < time())",
-          "legendFormat": "Used",
-          "range": true,
-          "refId": "A"
-        },
-        {
-          "datasource": "$datasource",
-          "editorMode": "code",
-          "expr": "(100 * (time() - (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"zcode\"}[7d]) - last_over_time(agent_quota_window_seconds{executor=\"zcode\"}[7d]))) / clamp_min(last_over_time(agent_quota_window_seconds{executor=\"zcode\"}[7d]), 1)) unless on (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"zcode\"}[7d]) < time())",
+          "expr": "(100 * (time() - (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"agy\"}[7d])) - max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"agy\"}[7d])))) / clamp_min(max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"agy\"}[7d])), 1)) unless on (executor, window) (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"agy\"}[7d])) < time())",
           "legendFormat": "Even line",
           "range": true,
           "refId": "B"
@@ -1123,7 +1000,7 @@
         {
           "datasource": "$datasource",
           "editorMode": "code",
-          "expr": "(clamp_min(delta(((max by (executor, window) (last_over_time(agent_quota_used_percent{executor=\"claude\",window=\"seven_day\"}[6h])) unless on (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d]) < time())))[1h:5m]), 0) * ((time() - (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d]) - last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d]))) / 3600 >= bool 1)) + ((max by (executor, window) (last_over_time(agent_quota_used_percent{executor=\"claude\",window=\"seven_day\"}[6h])) unless on (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d]) < time())) / clamp_min((time() - (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d]) - last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d]))) / 3600, 1) * ((time() - (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d]) - last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d]))) / 3600 < bool 1))",
+          "expr": "(clamp_min(delta(((max by (executor, window) (last_over_time(agent_quota_used_percent{executor=\"claude\",window=\"seven_day\"}[6h])) unless on (executor, window) (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) < time())))[1h:5m]), 0) * ((time() - (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) - max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])))) / 3600 >= bool 1)) + ((max by (executor, window) (last_over_time(agent_quota_used_percent{executor=\"claude\",window=\"seven_day\"}[6h])) unless on (executor, window) (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) < time())) / clamp_min((time() - (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) - max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])))) / 3600, 1) * ((time() - (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) - max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])))) / 3600 < bool 1))",
           "legendFormat": "Use per hour",
           "range": true,
           "refId": "A",
@@ -1132,7 +1009,7 @@
         {
           "datasource": "$datasource",
           "editorMode": "code",
-          "expr": "(($target_pct / clamp_min($target_hours, 0.001)) * ((time() - (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d]) - last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d]))) / 3600 < bool $target_hours)) + (((100 - $target_pct) / clamp_min((last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d]) / 3600) - $target_hours, 0.001)) * ((time() - (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d]) - last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d]))) / 3600 >= bool $target_hours))",
+          "expr": "(($target_pct / clamp_min($target_hours, 0.001)) * ((time() - (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) - max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])))) / 3600 < bool $target_hours)) + (((100 - $target_pct) / clamp_min((max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) / 3600) - $target_hours, 0.001)) * ((time() - (max by (executor, window) (last_over_time(agent_quota_reset_timestamp_seconds{executor=\"claude\",window=\"seven_day\"}[7d])) - max by (executor, window) (last_over_time(agent_quota_window_seconds{executor=\"claude\",window=\"seven_day\"}[7d])))) / 3600 >= bool $target_hours))",
           "legendFormat": "Allowed rate",
           "range": true,
           "refId": "B",
