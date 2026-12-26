@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.73.0](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.72.1...v1.73.0) (2026-12-26)
+
+
+### Features
+
+* **alerting:** report serving lane duty against real capacity ([#295](https://github.com/jpe-siem-observability/grafana-dashboards/issues/295)) ([4d8ca64](https://github.com/jpe-siem-observability/grafana-dashboards/commit/4d8ca64dbbdb9c61a1e85800b153eecc559d1ac4))
+* **dashboards:** show usage against the weekly line ([#294](https://github.com/jpe-siem-observability/grafana-dashboards/issues/294)) ([2a6ab11](https://github.com/jpe-siem-observability/grafana-dashboards/commit/2a6ab1114ef3fe68837aaf862ba2298c14dbb221))
+
 ## [1.72.1](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.72.0...v1.72.1) (2026-12-25)
 
 
