@@ -1830,7 +1830,7 @@
       "id": 37,
       "type": "timeseries",
       "title": "Wasted share of cache writes over 24 hours by reason",
-      "description": "Each line shows wasted cache creation tokens by reason as a share of all cache creation tokens over the preceding 24 hours. A missing reason is 0 only when the total cache-write series exists; otherwise there is no data.",
+      "description": "Each line shows wasted cache creation tokens by reason as a share of all cache creation tokens over the preceding 24 hours. No data means that waste is not measured.",
       "datasource": "$datasource",
       "gridPos": {
         "x": 16,
@@ -1842,7 +1842,7 @@
         {
           "datasource": "$datasource",
           "editorMode": "code",
-          "expr": "(sum by (reason) (increase(claude_jsonl_cache_waste_tokens_total[24h])) or label_replace(0 * sum(increase(claude_jsonl_cache_creation_tokens_total[24h])), \"reason\", \"compacted_under_10m\", \"\", \"\") or label_replace(0 * sum(increase(claude_jsonl_cache_creation_tokens_total[24h])), \"reason\", \"expired_over_1h\", \"\", \"\") or label_replace(0 * sum(increase(claude_jsonl_cache_creation_tokens_total[24h])), \"reason\", \"prefix_changed\", \"\", \"\")) / clamp_min(sum(increase(claude_jsonl_cache_creation_tokens_total[24h])), 1) * 100",
+          "expr": "sum by (reason) (increase(claude_jsonl_cache_waste_tokens_total[24h])) / on () group_left () clamp_min(sum(increase(claude_jsonl_cache_creation_tokens_total[24h])), 1) * 100",
           "legendFormat": "{{reason}}",
           "range": true,
           "refId": "A",

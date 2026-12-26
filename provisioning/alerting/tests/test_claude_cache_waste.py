@@ -89,7 +89,7 @@ def test_rule_routing_summaries_and_repeat_policy(rules):
     assert set(rules) == set(RULE_LIMITS)
     for uid, (reason, _) in RULE_LIMITS.items():
         rule = rules[uid]
-        assert rule["labels"] == {"severity": "warning", "ntfy": "true"}
+        assert rule["labels"] == {"severity": "warning"}
         assert rule["execErrState"] == "Error"
         assert "{{ printf \"%.0f\" $values.A.Value }}" in rule["annotations"]["summary"]
         assert RECOMMENDATIONS[reason] in rule["annotations"]["summary"]

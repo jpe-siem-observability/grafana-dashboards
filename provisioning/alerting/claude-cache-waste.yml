@@ -13,7 +13,6 @@ groups:
         execErrState: Error
         labels:
           severity: warning
-          ntfy: "true"
         annotations:
           summary: >-
             {{ printf "%.0f" $values.A.Value }} tokens were written to the
@@ -53,7 +52,6 @@ groups:
         execErrState: Error
         labels:
           severity: warning
-          ntfy: "true"
         annotations:
           summary: >-
             {{ printf "%.0f" $values.A.Value }} tokens were written again after
@@ -93,7 +91,6 @@ groups:
         execErrState: Error
         labels:
           severity: warning
-          ntfy: "true"
         annotations:
           summary: >-
             {{ printf "%.0f" $values.A.Value }} tokens were written after the

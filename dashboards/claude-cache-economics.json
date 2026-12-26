@@ -730,7 +730,7 @@
       "id": 14,
       "type": "stat",
       "title": "Wasted share of cache writes",
-      "description": "Share of cache creation tokens wasted in the selected range. Shows 0 when total cache writes exist but wasted writes do not; otherwise there is no data.",
+      "description": "Share of cache creation tokens wasted in the selected range. No data means that waste is not measured.",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"
@@ -748,7 +748,7 @@
             "uid": "victoriametrics"
           },
           "editorMode": "code",
-          "expr": "(sum(increase(claude_jsonl_cache_waste_tokens_total[$__range])) or (0 * sum(increase(claude_jsonl_cache_creation_tokens_total[$__range])))) / clamp_min(sum(increase(claude_jsonl_cache_creation_tokens_total[$__range])), 1)",
+          "expr": "sum(increase(claude_jsonl_cache_waste_tokens_total[$__range])) / clamp_min(sum(increase(claude_jsonl_cache_creation_tokens_total[$__range])), 1)",
           "legendFormat": "",
           "range": false,
           "instant": true,
