@@ -400,3 +400,15 @@ func TestSlackTitleAndTextUseCompactGroupedAlerts(t *testing.T) {
 		})
 	}
 }
+
+func TestHourlyDutyReportKeepsLaneOrderAndGoalLine(t *testing.T) {
+	data := notification{Alerts: alertList{Firing: []alert{
+		{Labels: map[string]string{"accelerator": "mac-cluster"}, Annotations: map[string]string{"summary": "mac-cluster: 50%"}},
+		{Labels: map[string]string{"accelerator": "gpu-primary"}, Annotations: map[string]string{"summary": "gpu-primary: 3%"}},
+	}}}
+	want := "gpu-primary: 3%\nmac-cluster: 50%\n" +
+		"Goal: gpu-primary, gpu-secondary, and mac-cluster each average at least 50% over 24 hours."
+	if got := render(t, loadTemplates(t), "homelab.accelerator-duty-hourly.text", data); got != want {
+		t.Fatalf("got %q, want %q", got, want)
+	}
+}
