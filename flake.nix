@@ -7,7 +7,8 @@
   description = "Grafana dashboard JSON for the homelab Grafana stack";
 
   inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs/nixpkgs-26.05-darwin";
+    pins.url = "github:jpe-nix/jpe-nix-inputs-pins?ref=v0";
+    nixpkgs.follows = "pins/nixpkgs";
   };
 
   outputs =
