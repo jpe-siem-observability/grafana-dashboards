@@ -23,6 +23,8 @@ RETIRED_UNDERUSE_RULE_UIDS = {
 # Warning-only digest groups: no ntfy label, no notification_settings.
 DIGEST_TIER_GROUPS = {"accelerator-prompt-cache"}
 PROMPT_CACHE_RULE_UID = "accelerator-prompt-cache-low"
+CAPACITY_IDLE_CRITICAL_UID = "accelerator-lane-idle-critical"
+HOURLY_DUTY_UID = "accelerator-duty-hourly"
 WARNING_KPI_RULE_UIDS = UNDERUSE_RULE_UIDS | {
     "accelerator-token-kpi-missing",
     "accelerator-requests-running-missing",
@@ -166,6 +168,63 @@ def test_one_underuse_rule_per_serving_lane(rules):
     assert lanes == {"gpu-primary", "gpu-secondary", "mac-primary"}
 
 
+def test_capacity_idle_critical_rule_uses_real_gpu_duty_and_critical_defaults(rules):
+    rule = rules[CAPACITY_IDLE_CRITICAL_UID]
+    query, threshold = rule["data"]
+
+    assert query["model"]["expr"] == (
+        'avg_over_time(accelerator:slot_duty_cycle:ratio'
+        '{accelerator=~"gpu-.*",provenance!="proxy"}[12h])'
+    )
+    assert query["datasourceUid"] == "victoriametrics"
+    assert query["relativeTimeRange"] == {"from": 43200, "to": 0}
+    assert threshold["model"]["conditions"][0]["evaluator"] == {
+        "type": "lt", "params": [0.25],
+    }
+    assert rule["for"] == "30m"
+    assert rule["labels"] == {
+        "severity": "critical", "ntfy": "true", "repeat": "24h",
+    }
+    assert rule["annotations"] == {
+        "__dashboardUid__": "local-llm-scoreboard",
+        "__panelId__": "1",
+        "summary": (
+            "{{ $labels.accelerator }} averaged "
+            "{{ humanizePercentage $values.A.Value }} of real capacity over 12 hours"
+        ),
+        "description": (
+            "Send waiting routine work to {{ $labels.accelerator }} while its "
+            "12-hour average remains below 25% of real capacity."
+        ),
+    }
+
+
+def test_hourly_duty_report_excludes_proxies_and_waits_for_three_real_goal_lanes(rules):
+    rule = rules[HOURLY_DUTY_UID]
+    query, threshold = rule["data"]
+
+    assert query["model"]["expr"] == (
+        'avg_over_time(accelerator:slot_duty_cycle:ratio{provenance!="proxy"}[1h]) '
+        'and on() ((count(avg_over_time(accelerator:slot_duty_cycle:ratio'
+        '{accelerator=~"gpu-primary|gpu-secondary|mac-cluster",provenance!="proxy"}'
+        '[24h]) >= 0.5) or vector(0)) < 3)'
+    )
+    assert query["datasourceUid"] == "victoriametrics"
+    assert query["relativeTimeRange"] == {"from": 3600, "to": 0}
+    assert threshold["model"]["conditions"][0]["evaluator"] == {
+        "type": "gt", "params": [-1],
+    }
+    assert rule["for"] == "0s"
+    assert rule["noDataState"] == "OK"
+    assert rule["execErrState"] == "Error"
+    assert rule["labels"] == {"severity": "warning", "repeat": "1h"}
+    assert rule["annotations"]["summary"] == (
+        "{{ $labels.accelerator }}: "
+        "{{ humanizePercentage $values.A.Value }} over the last hour"
+    )
+    assert "each average at least 50% over 24 hours" in rule["annotations"]["description"]
+
+
 def test_underuse_rules_inherit_the_noncritical_notification_policy(rules):
     for uid in UNDERUSE_RULE_UIDS:
         rule = rules[uid]
@@ -232,6 +291,8 @@ def test_running_requests_is_the_only_underuse_family():
                     query["model"].get("expr", "") for query in rule["data"]
                 )
                 if rule["uid"] == PROMPT_CACHE_RULE_UID:
+                    continue
+                if rule["uid"] == CAPACITY_IDLE_CRITICAL_UID:
                     continue
                 if evaluator.get("type") == "lt" and (
                     "accelerator:" in expression
@@ -357,8 +418,16 @@ def test_running_request_absence_is_independent_for_each_serving_lane(rules):
 
 def test_severity_labels_and_condition_references(rules):
     for uid, rule in rules.items():
-        expected_severity = "warning" if uid in WARNING_KPI_RULE_UIDS else "critical"
-        assert rule["labels"] == {"severity": expected_severity, "ntfy": "true"}
+        if uid == CAPACITY_IDLE_CRITICAL_UID:
+            expected_labels = {
+                "severity": "critical", "ntfy": "true", "repeat": "24h",
+            }
+        elif uid == HOURLY_DUTY_UID:
+            expected_labels = {"severity": "warning", "repeat": "1h"}
+        else:
+            expected_severity = "warning" if uid in WARNING_KPI_RULE_UIDS else "critical"
+            expected_labels = {"severity": expected_severity, "ntfy": "true"}
+        assert rule["labels"] == expected_labels
         assert rule["execErrState"] == "Error"
         queries = {query["refId"]: query for query in rule["data"]}
         assert rule["condition"] in queries

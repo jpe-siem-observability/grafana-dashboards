@@ -111,6 +111,18 @@ templates:
       {{- template "homelab.link" .Alerts.Resolved -}}
       {{- end -}}
       {{- end -}}
+      {{- /* Keep the capacity report in a fixed lane order regardless of alert list order. */ -}}
+      {{ define "homelab.accelerator-duty-hourly.text" -}}
+      {{- $alerts := .Alerts.Firing -}}
+      {{- range $lane := stringSlice "gpu-primary" "gpu-secondary" "mac-cluster" "mac-primary" "mac-secondary" -}}
+      {{- range $alerts -}}
+      {{- if eq .Labels.accelerator $lane -}}
+      {{ printf "%s\n" .Annotations.summary }}
+      {{- end -}}
+      {{- end -}}
+      {{- end -}}
+      {{- printf "Goal: gpu-primary, gpu-secondary, and mac-cluster each average at least 50% over 24 hours." -}}
+      {{- end }}
 contactPoints:
   - orgId: 1
     name: critical-slack
@@ -130,3 +142,13 @@ contactPoints:
         type: slack
         disableResolveMessage: true
         settings: *critical-slack-settings
+  - orgId: 1
+    name: homelab-status-slack
+    receivers:
+      - uid: homelab-status-slack
+        type: slack
+        settings:
+          <<: *critical-slack-settings
+          recipient: "#homelab-status"
+          title: "Hourly local serving capacity duty"
+          text: '{{ template "homelab.accelerator-duty-hourly.text" . }}'

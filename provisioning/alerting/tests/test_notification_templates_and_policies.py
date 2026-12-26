@@ -13,6 +13,7 @@ EXPECTED_TEMPLATES = {
     "homelab.link",
     "homelab.slack.title",
     "homelab.slack.text",
+    "homelab.accelerator-duty-hourly.text",
 }
 
 
@@ -47,6 +48,25 @@ def test_critical_slack_receivers_reference_shared_title_and_text_templates():
         assert settings["text"] == '{{ template "homelab.slack.text" . }}'
 
 
+def test_hourly_duty_report_uses_the_status_channel_and_shared_slack_token():
+    provisioning = load_provisioning("critical-slack-contact-point.yml")
+    contact_point = next(
+        point for point in provisioning["contactPoints"]
+        if point["name"] == "homelab-status-slack"
+    )
+    receiver, = contact_point["receivers"]
+    settings = receiver["settings"]
+
+    assert receiver["uid"] == "homelab-status-slack"
+    assert receiver["type"] == "slack"
+    assert settings["token"] == "${GRAFANA_ALERT_SLACK_BOT_TOKEN}"
+    assert settings["recipient"] == "#homelab-status"
+    assert settings["title"] == "Hourly local serving capacity duty"
+    assert settings["text"] == (
+        '{{ template "homelab.accelerator-duty-hourly.text" . }}'
+    )
+
+
 def test_shared_template_never_prints_ref_id_and_recovers_without_detail_lines():
     provisioning = load_provisioning("critical-slack-contact-point.yml")
     template = provisioning["templates"][0]["template"]
@@ -79,14 +99,23 @@ def test_notification_policy_grouping_and_intervals():
 
     assert [
         (route["object_matchers"][0][2], route["repeat_interval"]) for route in routes
-    ] == [("30m", "30m"), ("24h", "24h"), ("critical", "4h")]
+    ] == [("30m", "30m"), ("24h", "24h"), ("1h", "1h"), ("critical", "4h")]
     critical_route = route_with_severity_matcher(routes, "critical")
+    hourly_route, = [
+        route for route in routes
+        if route["object_matchers"] == [["repeat", "=", "1h"]]
+    ]
 
     assert root_policy["receiver"] == "cribl-alerts"
     assert root_policy["group_by"] == ["alertname", "grafana_folder"]
     assert root_policy["group_wait"] == "30s"
     assert root_policy["group_interval"] == "1h"
     assert root_policy["repeat_interval"] == "24h"
+
+    assert hourly_route["receiver"] == "homelab-status-slack"
+    assert hourly_route["group_by"] == ["alertname", "grafana_folder"]
+    assert hourly_route["group_interval"] == "1h"
+    assert hourly_route["repeat_interval"] == "1h"
 
     assert critical_route["receiver"] == "critical-slack"
     assert critical_route["object_matchers"] == [["severity", "=", "critical"]]

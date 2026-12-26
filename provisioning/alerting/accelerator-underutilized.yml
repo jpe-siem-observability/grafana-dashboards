@@ -136,6 +136,91 @@ groups:
                       - 1
               refId: B
   - orgId: 1
+    name: accelerator-slot-duty-cycle
+    folder: Alerting
+    interval: 1m
+    rules:
+      - <<: *critical-alert-defaults
+        uid: accelerator-lane-idle-critical
+        title: Serving lane capacity duty below 25% over 12 hours
+        for: 30m
+        labels:
+          <<: *critical-alert-labels
+          repeat: 24h
+        annotations:
+          __dashboardUid__: local-llm-scoreboard
+          __panelId__: "1"
+          summary: >-
+            {{ $labels.accelerator }} averaged {{ humanizePercentage $values.A.Value }} of real capacity over 12 hours
+          description: >-
+            Send waiting routine work to {{ $labels.accelerator }} while its 12-hour average remains below 25% of real capacity.
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 43200
+              to: 0
+            datasourceUid: victoriametrics
+            model:
+              expr: >-
+                avg_over_time(accelerator:slot_duty_cycle:ratio{accelerator=~"gpu-.*",provenance!="proxy"}[12h])
+              instant: true
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 0
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: lt
+                    params:
+                      - 0.25
+              refId: B
+      - uid: accelerator-duty-hourly
+        title: Hourly serving lane capacity duty report
+        condition: B
+        for: 0s
+        noDataState: OK
+        execErrState: Error
+        labels:
+          severity: warning
+          repeat: 1h
+        annotations:
+          __dashboardUid__: local-llm-scoreboard
+          __panelId__: "1"
+          summary: >-
+            {{ $labels.accelerator }}: {{ humanizePercentage $values.A.Value }} over the last hour
+          description: >-
+            The report continues until gpu-primary, gpu-secondary, and mac-cluster each average at least 50% over 24 hours.
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 3600
+              to: 0
+            datasourceUid: victoriametrics
+            model:
+              expr: >-
+                avg_over_time(accelerator:slot_duty_cycle:ratio{provenance!="proxy"}[1h]) and on() ((count(avg_over_time(accelerator:slot_duty_cycle:ratio{accelerator=~"gpu-primary|gpu-secondary|mac-cluster",provenance!="proxy"}[24h]) >= 0.5) or vector(0)) < 3)
+              instant: true
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 0
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: gt
+                    params:
+                      - -1
+              refId: B
+  - orgId: 1
     name: accelerator-token-kpi
     folder: Alerting
     interval: 1m
