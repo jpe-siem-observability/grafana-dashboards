@@ -1,20 +1,19 @@
 # grafana-dashboards
 
-Grafana-native dashboard JSON (plus an example file-provisioning provider) for
+Group: `observability`. Grafana-native dashboard JSON (plus an example file-provisioning provider) for
 the homelab Grafana stack.
 
-This repository holds **content**. Deployment stays in
-[`dryvist/ansible-proxmox-apps`](https://github.com/dryvist/ansible-proxmox-apps)
-(`roles/grafana_stack`), which fetches these files at a pinned git SHA.
+This repository holds **content**. The `grafana_stack` role in
+[`ansible-collection-observability`](https://github.com/jpe-ansible/ansible-collection-observability)
+deploys it from a pinned release.
 
 Grafana's unit here is a **dashboard** (exported JSON with a stable `uid`), not
 an App plugin and not a pack.
 
 ## Installation
 
-Clone this repository, or reference a pinned commit SHA of it from a
-consumer's automation (`roles/grafana_stack` in `ansible-proxmox-apps` does
-this today).
+Clone this repository, or reference a pinned release of it from a
+consumer's automation, as the `grafana_stack` role does.
 
 ## Usage
 
