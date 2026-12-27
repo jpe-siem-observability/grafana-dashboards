@@ -1,7 +1,7 @@
 # Grafana file-provisioned alert rule: a CI runner guest with processes stuck in
 # uninterruptible wait. A wedged guest piles up blocked tasks while its CPU,
 # disk and network sit idle, so load and blocked counts climb with no pressure.
-# ansible-proxmox-apps copies this file into /var/lib/grafana/provisioning/alerting.
+# The grafana_stack role copies this file into /var/lib/grafana/provisioning/alerting.
 apiVersion: 1
 groups:
   - orgId: 1

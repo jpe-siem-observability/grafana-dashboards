@@ -1,5 +1,5 @@
 # Grafana file-provisioned alert rules (unified alerting).
-# ansible-proxmox-apps copies this file into /var/lib/grafana/provisioning/alerting.
+# The grafana_stack role copies this file into /var/lib/grafana/provisioning/alerting.
 #
 # Traefik counts every answer of every service behind it. A service fails when
 # more than 20 percent of its answers in five minutes are 5xx and there are at

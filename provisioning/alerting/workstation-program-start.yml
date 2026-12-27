@@ -2,7 +2,7 @@
 # programs. Its collector starts one program every 15 seconds and publishes this
 # metric each time, so a growing age means that new programs do not start or that
 # the workstation is not reachable.
-# ansible-proxmox-apps copies this file into /var/lib/grafana/provisioning/alerting.
+# The grafana_stack role copies this file into /var/lib/grafana/provisioning/alerting.
 apiVersion: 1
 groups:
   - orgId: 1

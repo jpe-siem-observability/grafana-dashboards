@@ -1,7 +1,7 @@
 # Grafana file-provisioned alert rule: OpenHands refused or failed a webhook delivery.
 # Traefik serves the OpenHands automation webhook endpoint as the openhands-events
 # service, so any 4xx or 5xx answer there is an event the automation did not accept.
-# ansible-proxmox-apps copies this file into /var/lib/grafana/provisioning/alerting.
+# The grafana_stack role copies this file into /var/lib/grafana/provisioning/alerting.
 apiVersion: 1
 groups:
   - orgId: 1

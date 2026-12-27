@@ -1,5 +1,5 @@
 # Grafana file-provisioned ZFS capacity alert rules (unified alerting).
-# ansible-proxmox-apps copies this file into /var/lib/grafana/provisioning/alerting.
+# The grafana_stack role copies this file into /var/lib/grafana/provisioning/alerting.
 apiVersion: 1
 groups:
   - orgId: 1
