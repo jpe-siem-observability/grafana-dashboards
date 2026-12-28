@@ -74,7 +74,7 @@ def test_wait_and_delivery_match_the_repo_pattern(rule):
     assert rule["for"] == "15m"
     assert rule["noDataState"] == "OK"
     assert rule["execErrState"] == "Error"
-    assert rule["labels"] == {"severity": "warning", "ntfy": "true"}
+    assert rule["labels"] == {"severity": "info", "ntfy": "true"}
 
 
 def test_rule_links_the_burn_rate_panel(rule):

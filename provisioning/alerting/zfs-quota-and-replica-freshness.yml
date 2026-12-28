@@ -42,7 +42,7 @@ groups:
         noDataState: OK
         execErrState: Error
         labels:
-          severity: critical
+          severity: alert
           repeat: 24h
         annotations:
           summary: >-
@@ -90,7 +90,7 @@ groups:
         noDataState: OK
         execErrState: Error
         labels:
-          severity: warning
+          severity: alert
         annotations:
           summary: >-
             {{ $values.A.Value }} replica datasets from

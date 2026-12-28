@@ -22,9 +22,9 @@ def _unique_rule(uid):
     return matches[0]
 
 
-def test_quota_alert_is_critical_once_a_day_and_the_replica_alert_a_warning():
-    assert _unique_rule(QUOTA_UID)["labels"] == {"severity": "critical", "repeat": "24h"}
-    assert _unique_rule(REPLICA_UID)["labels"]["severity"] == "warning"
+def test_quota_alert_repeats_once_a_day_and_both_are_alerts():
+    assert _unique_rule(QUOTA_UID)["labels"] == {"severity": "alert", "repeat": "24h"}
+    assert _unique_rule(REPLICA_UID)["labels"]["severity"] == "alert"
 
 
 def test_quota_alert_fires_above_90_percent_of_the_datasets_own_quota():

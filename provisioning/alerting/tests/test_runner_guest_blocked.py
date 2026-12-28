@@ -17,9 +17,9 @@ def test_it_reads_blocked_processes_on_the_runner_guests_only():
     assert 'guest=~"docker-host.*"' in expr
 
 
-def test_it_fires_above_20_for_15_minutes_and_pages():
+def test_it_fires_above_20_for_15_minutes_as_an_alert():
     rule = _rule()
     evaluator = rule["data"][1]["model"]["conditions"][0]["evaluator"]
     assert evaluator == {"type": "gt", "params": [20]}
     assert rule["for"] == "15m"
-    assert rule["labels"] == {"severity": "critical", "ntfy": "true"}
+    assert rule["labels"] == {"severity": "alert", "ntfy": "true"}

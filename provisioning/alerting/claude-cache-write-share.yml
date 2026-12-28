@@ -13,7 +13,7 @@ groups:
         condition: C
         for: 10m
         labels:
-          severity: warning
+          severity: info
         annotations:
           __dashboardUid__: claude-cache-economics
           __panelId__: "4"

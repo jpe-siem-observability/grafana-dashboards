@@ -125,38 +125,6 @@ def test_notification_policy_grouping_and_intervals():
     assert "group_wait" not in critical_route
 
 
-def test_rules_that_previously_reached_critical_slack_still_reach_it():
-    previously_routed_uids = {
-        "router-429-rate-high",
-        "serving-queue-waiting-high",
-        "serving-queue-growing",
-        "catalog-agent-run-silence",
-        "postgres-service-not-running",
-        "zfs-pool-used-ratio-critical",
-        "zfs-dataset-headroom-critical",
-        "zfs-pool-capacity-critical",
-        "zfs-replica-headroom-critical",
-    }
-    rules = {
-        rule["uid"]: rule
-        for path in sorted(ALERTING.glob("*.yml"))
-        for group in (load_provisioning(path.name).get("groups") or [])
-        for rule in group["rules"]
-    }
-
-    assert previously_routed_uids <= rules.keys()
-    for uid in sorted(previously_routed_uids):
-        rule = rules[uid]
-        severity = (rule.get("labels") or {}).get("severity")
-        settings = rule.get("notification_settings") or {}
-        if severity == "critical":
-            continue
-
-        assert settings.get("receiver") == "critical-slack", uid
-        assert settings.get("group_by") == ["alertname", "grafana_folder"], uid
-        assert settings.get("repeat_interval") == "4h", uid
-
-
 def test_critical_rules_do_not_override_the_critical_slack_policy():
     for path in sorted(ALERTING.glob("*.yml")):
         provisioning = load_provisioning(path.name)

@@ -57,7 +57,7 @@ groups:
         noDataState: OK
         execErrState: Error
         labels:
-          severity: critical
+          severity: alert
         annotations:
           __dashboardUid__: homelab-overview
           __panelId__: "6"
@@ -101,7 +101,7 @@ groups:
         noDataState: OK
         execErrState: Error
         labels:
-          severity: critical
+          severity: info
         annotations:
           __dashboardUid__: homelab-overview
           __panelId__: "6"
@@ -144,7 +144,7 @@ groups:
         noDataState: OK
         execErrState: Error
         labels:
-          severity: critical
+          severity: alert
         annotations:
           __dashboardUid__: homelab-overview
           __panelId__: "6"

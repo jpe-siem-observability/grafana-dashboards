@@ -49,7 +49,7 @@ groups:
         noDataState: OK
         execErrState: Error
         labels:
-          severity: warning
+          severity: alert
         annotations:
           summary: >-
             {{ if $labels.output }}{{ $labels.output }} has not taken traces properly{{ else }}Cribl Stream has

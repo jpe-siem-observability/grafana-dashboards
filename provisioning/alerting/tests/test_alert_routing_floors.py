@@ -38,7 +38,7 @@ def assert_noncritical_repeat_floor(rule):
     labels = rule.get("labels") or {}
     if rule["uid"] in NONCRITICAL_REPEAT_EXCEPTIONS:
         assert rule["uid"] == HOURLY_REPORT_UID
-        assert labels.get("severity") == "warning"
+        assert labels.get("severity") == "info"
         assert labels.get("repeat") == "1h"
         assert not rule.get("notification_settings")
         return
@@ -77,7 +77,7 @@ def test_rule_routes_by_severity_with_a_repeat_floor(filename, rule):
 def test_noncritical_repeat_floor_rejects_a_planted_hourly_rule():
     planted_rule = {
         "uid": "planted-fast-noncritical-rule",
-        "labels": {"severity": "warning", "repeat": "1h"},
+        "labels": {"severity": "info", "repeat": "1h"},
     }
 
     with pytest.raises(AssertionError, match="repeats more often than daily"):

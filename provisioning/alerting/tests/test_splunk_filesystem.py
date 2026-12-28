@@ -15,7 +15,7 @@ def test_splunk_filesystem_alert_uses_requested_thresholds_and_labels():
 
     assert rule["uid"] == "splunk-filesystem-low-space"
     assert rule["title"] == "Splunk filesystem low on space"
-    assert rule["labels"]["severity"] == "warning"
+    assert rule["labels"]["severity"] == "alert"
     assert rule["for"] == "15m"
 
     percent, available, condition = rule["data"]

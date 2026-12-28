@@ -38,7 +38,7 @@ groups:
         noDataState: OK
         execErrState: Error
         labels:
-          severity: critical
+          severity: alert
         annotations:
           __dashboardUid__: telemetry-health
           __panelId__: "1"
@@ -74,7 +74,7 @@ groups:
         noDataState: OK
         execErrState: Error
         labels:
-          severity: critical
+          severity: alert
         annotations:
           __dashboardUid__: telemetry-health
           __panelId__: "1"
@@ -113,7 +113,7 @@ groups:
         noDataState: OK
         execErrState: Error
         labels:
-          severity: warning
+          severity: alert
         annotations:
           __dashboardUid__: telemetry-health
           __panelId__: "1"

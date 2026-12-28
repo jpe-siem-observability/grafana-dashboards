@@ -79,8 +79,8 @@ def test_selector_keeps_instance_and_dataset_labels(rules):
 def test_severities_and_delivery_match_the_notification_policy(rules):
     warning = rules["zfs-replica-headroom-warning"]
     critical = rules["zfs-replica-headroom-critical"]
-    assert warning["labels"] == {"severity": "warning", "ntfy": "true"}
-    assert critical["labels"] == {"severity": "critical", "ntfy": "true"}
+    assert warning["labels"] == {"severity": "alert", "ntfy": "true"}
+    assert critical["labels"] == {"severity": "alert", "ntfy": "true"}
     assert "notification_settings" not in critical
     assert "notification_settings" not in warning
 

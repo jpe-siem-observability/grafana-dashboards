@@ -42,9 +42,9 @@ def test_every_series_the_rules_read_is_watched_for_missing_data():
         assert f"absent_over_time({series}[15m])" in expr
 
 
-def test_all_three_take_the_critical_route():
+def test_a_missing_line_is_an_alert_and_a_returned_one_info():
     assert {uid: rule["labels"] for uid, rule in _rules().items()} == {
-        "internet-line-down": {"severity": "critical"},
-        "internet-was-away": {"severity": "critical"},
-        "internet-lines-no-data": {"severity": "critical"},
+        "internet-line-down": {"severity": "alert"},
+        "internet-was-away": {"severity": "info"},
+        "internet-lines-no-data": {"severity": "alert"},
     }

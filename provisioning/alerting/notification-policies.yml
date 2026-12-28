@@ -1,12 +1,12 @@
 # Every route groups alerts by rule and Grafana folder. Critical alerts post
 # one Slack message per rule, repeat every 4h while any host still fires (an
 # alert labelled repeat=24h repeats once a day),
-# and name recovered hosts in the follow-up. Warning/info send one grouped webhook payload per
+# and name recovered hosts in the follow-up. The levels alert and info send one grouped webhook payload per
 # rule; the webhook consumer unrolls its alerts array into one event per alert
 # instance.
 apiVersion: 1
 policies:
-  # Warning, info and unlabelled alerts use the root settings.
+  # The levels alert and info, and rules without a level, use the root settings.
   - orgId: 1
     receiver: cribl-alerts
     group_by: ["alertname", "grafana_folder"]

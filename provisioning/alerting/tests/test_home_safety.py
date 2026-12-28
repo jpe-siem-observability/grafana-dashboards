@@ -14,4 +14,4 @@ def test_every_home_alarm_is_also_watched_for_missing_readings():
         missing["data"][0]["model"]["expr"],
     )
     assert arms == watched
-    assert missing["labels"] == {"severity": "critical", "repeat": "24h"}
+    assert missing["labels"] == {"severity": "alert", "repeat": "24h"}

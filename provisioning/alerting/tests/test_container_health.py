@@ -26,9 +26,9 @@ RULES = {
     ),
 }
 SEVERITIES = {
-    "container-restart-loop": "critical",
-    "container-unhealthy": "critical",
-    "container-disappeared": "warning",
+    "container-restart-loop": "alert",
+    "container-unhealthy": "alert",
+    "container-disappeared": "alert",
 }
 
 
@@ -69,11 +69,11 @@ def test_disappeared_rule_scopes_both_sides_to_compose_services_and_keeps_ten_mi
     assert "offset 10m" in expr
 
 
-def test_disappeared_rule_uses_warning_severity():
+def test_disappeared_rule_uses_alert_severity():
     provisioning = load_provisioning("container-health.yml")
     rules = {rule["uid"]: rule for rule in provisioning["groups"][0]["rules"]}
 
-    assert rules["container-disappeared"]["labels"] == {"severity": "warning"}
+    assert rules["container-disappeared"]["labels"] == {"severity": "alert"}
 
 
 def test_rules_have_one_bounded_dashboard_link():
