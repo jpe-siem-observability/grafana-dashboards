@@ -79,7 +79,7 @@ groups:
         noDataState: OK
         execErrState: Error
         labels:
-          severity: warning
+          severity: alert
           ntfy: "true"
         annotations:
           __dashboardUid__: homelab-overview

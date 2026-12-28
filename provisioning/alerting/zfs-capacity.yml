@@ -46,7 +46,7 @@ groups:
         noDataState: OK
         execErrState: Error
         labels:
-          severity: warning
+          severity: alert
           ntfy: "true"
         annotations:
           __dashboardUid__: storage-capacity
@@ -94,7 +94,7 @@ groups:
         noDataState: OK
         execErrState: Error
         labels:
-          severity: critical
+          severity: alert
           ntfy: "true"
         annotations:
           __dashboardUid__: storage-capacity
@@ -151,7 +151,7 @@ groups:
         noDataState: OK
         execErrState: Error
         labels:
-          severity: warning
+          severity: alert
           ntfy: "true"
         annotations:
           __dashboardUid__: storage-capacity

@@ -12,14 +12,14 @@ EXPECTED_RULES = {
         "PostgreSQL service failed or inactive",
         r'node_systemd_unit_state{name=~"postgresql@.*\\.service", state=~"failed|inactive"} == 1',
         "5m",
-        "critical",
+        "alert",
         "1",
     ),
     "pgbackrest-backup-unit-failed": (
         "pgBackRest backup unit failed",
         r'node_systemd_unit_state{name=~"pgbackrest-backup@.*\\.service", state="failed"} == 1',
         "10m",
-        "warning",
+        "alert",
         "2",
     ),
 }
@@ -91,13 +91,13 @@ def test_backup_rule_never_alerts_on_normal_inactive_units(rules):
     assert "inactive" not in expression
 
 
-def test_delivery_uses_policy_tree_for_critical_and_warning_alerts(rules):
-    critical = rules["postgres-service-not-running"]
-    assert critical["labels"] == {"severity": "critical", "ntfy": "true"}
-    assert "notification_settings" not in critical
-    warning = rules["pgbackrest-backup-unit-failed"]
-    assert warning["labels"] == {"severity": "warning"}
-    assert "notification_settings" not in warning
+def test_delivery_uses_policy_tree_for_both_alerts(rules):
+    service = rules["postgres-service-not-running"]
+    assert service["labels"] == {"severity": "alert", "ntfy": "true"}
+    assert "notification_settings" not in service
+    backup = rules["pgbackrest-backup-unit-failed"]
+    assert backup["labels"] == {"severity": "alert"}
+    assert "notification_settings" not in backup
 
 
 def test_dashboard_links_resolve_to_the_unit_state_panels(rules, dashboard):

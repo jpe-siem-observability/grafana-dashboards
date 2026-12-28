@@ -19,4 +19,4 @@ def test_backup_age_alert(uid, expected):
     (rule,) = [r for r in group["rules"] if r["uid"] == uid]
 
     assert " ".join(rule["data"][0]["model"]["expr"].split()) == expected
-    assert rule["labels"] == {"severity": "critical", "repeat": "24h"}
+    assert rule["labels"] == {"severity": "alert", "repeat": "24h"}

@@ -23,4 +23,4 @@ def test_one_failed_run_fires_at_once_and_quiet_is_ok():
     assert rule["data"][1]["model"]["conditions"][0]["evaluator"] == {"type": "gt", "params": [0]}
     assert rule["for"] == "0s"
     assert rule["noDataState"] == "OK"
-    assert rule["labels"] == {"severity": "warning"}
+    assert rule["labels"] == {"severity": "info"}

@@ -58,7 +58,7 @@ groups:
         noDataState: NoData
         execErrState: Error
         labels:
-          severity: warning
+          severity: info
           ntfy: "true"
         annotations:
           summary: >-
@@ -122,7 +122,7 @@ groups:
         noDataState: NoData
         execErrState: Error
         labels:
-          severity: warning
+          severity: info
           ntfy: "true"
         annotations:
           summary: >-
@@ -172,7 +172,7 @@ groups:
         noDataState: OK
         execErrState: Error
         labels:
-          severity: warning
+          severity: info
           ntfy: "true"
         annotations:
           summary: >-

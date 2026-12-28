@@ -80,8 +80,8 @@ def test_silence_links_to_the_agent_completion_panel(rule):
     )
 
 
-def test_silence_inherits_critical_policy_without_per_alias_grouping(rule):
-    assert rule["labels"] == {"severity": "critical", "ntfy": "true"}
+def test_silence_inherits_the_policy_without_per_alias_grouping(rule):
+    assert rule["labels"] == {"severity": "alert", "ntfy": "true"}
     assert "notification_settings" not in rule
 
 

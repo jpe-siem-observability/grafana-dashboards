@@ -43,7 +43,7 @@ groups:
         noDataState: OK
         execErrState: Error
         labels:
-          severity: warning
+          severity: info
         annotations:
           __dashboardUid__: telemetry-health
           __panelId__: "1"

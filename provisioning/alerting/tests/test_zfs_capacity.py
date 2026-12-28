@@ -55,8 +55,8 @@ def rules(document):
 @pytest.mark.parametrize(
     "uid, threshold, severity",
     [
-        ("zfs-pool-used-ratio-warning", [0.8], "warning"),
-        ("zfs-pool-used-ratio-critical", [0.9], "critical"),
+        ("zfs-pool-used-ratio-warning", [0.8], "alert"),
+        ("zfs-pool-used-ratio-critical", [0.9], "alert"),
     ],
 )
 def test_pool_ratio_rule_thresholds_and_delivery(rules, uid, threshold, severity):
@@ -129,7 +129,7 @@ def test_quota_headroom_rule_threshold_and_delivery(rules):
     assert rule["for"] == "15m"
     assert rule["noDataState"] == "OK"
     assert rule["execErrState"] == "Error"
-    assert rule["labels"] == {"severity": "warning", "ntfy": "true"}
+    assert rule["labels"] == {"severity": "alert", "ntfy": "true"}
     summary = rule["annotations"]["summary"]
     assert "$labels.instance" in summary
     assert "$labels.dataset" in summary
@@ -137,7 +137,7 @@ def test_quota_headroom_rule_threshold_and_delivery(rules):
     assert "free" in summary
 
 
-def test_critical_ratio_rule_inherits_the_notification_policy(rules):
+def test_high_ratio_rule_inherits_the_notification_policy(rules):
     rule = rules["zfs-pool-used-ratio-critical"]
     assert "notification_settings" not in rule
 
@@ -145,7 +145,7 @@ def test_critical_ratio_rule_inherits_the_notification_policy(rules):
 @pytest.mark.parametrize(
     "uid", ["zfs-pool-used-ratio-warning", "zfs-dataset-quota-headroom-low"]
 )
-def test_warning_rules_stay_on_the_default_delivery_path(rules, uid):
+def test_early_rules_stay_on_the_default_delivery_path(rules, uid):
     assert "notification_settings" not in rules[uid]
 
 

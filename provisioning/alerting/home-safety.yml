@@ -86,7 +86,7 @@ groups:
         noDataState: OK
         execErrState: Error
         labels:
-          severity: critical
+          severity: alert
           repeat: 24h
         annotations:
           summary: "No reading of {{ $labels.entity }} for 4 hours"

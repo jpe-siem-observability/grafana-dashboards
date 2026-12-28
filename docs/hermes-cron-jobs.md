@@ -9,4 +9,4 @@ outcome, which the panels count with `count_over_time`.
 When job profile data is available, the success-rate panel attributes runs through the job ID;
 without it, the panel groups runs by the agent label on the gauge.
 
-The warning alert links to the failing-jobs table and fires when a job has failed runs without a delivered or silent run in the last six hours.
+The alert links to the failing-jobs table and fires when a job has failed runs without a delivered or silent run in the last six hours.

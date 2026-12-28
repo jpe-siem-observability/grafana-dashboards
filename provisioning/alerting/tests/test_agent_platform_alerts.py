@@ -20,16 +20,16 @@ RETIRED_UNDERUSE_RULE_UIDS = {
     "accelerator-underutilized-mac-primary",
     "accelerator-busy-kpi-missing",
 }
-# Warning-only digest groups: no ntfy label, no notification_settings.
+# Info-only digest groups: no ntfy label, no notification_settings.
 DIGEST_TIER_GROUPS = {"accelerator-prompt-cache"}
 PROMPT_CACHE_RULE_UID = "accelerator-prompt-cache-low"
-CAPACITY_IDLE_CRITICAL_UID = "accelerator-lane-idle-critical"
+CAPACITY_IDLE_UID = "accelerator-lane-idle-critical"
 HOURLY_DUTY_UID = "accelerator-duty-hourly"
-WARNING_KPI_RULE_UIDS = UNDERUSE_RULE_UIDS | {
+MISSING_KPI_RULE_UIDS = {
     "accelerator-token-kpi-missing",
     "accelerator-requests-running-missing",
 }
-MAIN_CRITICAL_ANNOTATIONS = {
+SERVING_ANNOTATIONS = {
     "router-429-rate-high": {
         "__dashboardUid__": "local-llm-kpi-trends",
         "__panelId__": "7",
@@ -55,7 +55,7 @@ MAIN_CRITICAL_ANNOTATIONS = {
         ),
     },
 }
-WARNING_KPI_ANNOTATIONS = {
+MISSING_KPI_ANNOTATIONS = {
     "accelerator-token-kpi-missing": {
         "__dashboardUid__": "local-llm-kpi-trends",
         "__panelId__": "1",
@@ -95,7 +95,7 @@ def rules():
     return indexed
 
 
-def test_digest_tier_rules_carry_only_a_warning_label():
+def test_digest_tier_rules_carry_only_an_info_label():
     document = load_provisioning("accelerator-underutilized.yml")
     digest = [
         rule
@@ -105,7 +105,7 @@ def test_digest_tier_rules_carry_only_a_warning_label():
     ]
     assert digest, "Provision the digest-tier groups"
     for rule in digest:
-        assert rule["labels"] == {"severity": "warning"}
+        assert rule["labels"] == {"severity": "info"}
         assert "notification_settings" not in rule
 
 
@@ -145,7 +145,7 @@ def test_lane_underuse_window_threshold_and_delivery(rules, uid, target):
     assert rule["for"] == "15m"
     assert rule["keepFiringFor"] == "24h"
     assert rule["noDataState"] == "OK"
-    assert rule["labels"] == {"severity": "warning", "ntfy": "true"}
+    assert rule["labels"] == {"severity": "info", "ntfy": "true"}
     assert "notification_settings" not in rule
     assert "running requests" in rule["annotations"]["summary"]
     assert "llm:requests_running" in rule["annotations"]["description"]
@@ -168,8 +168,8 @@ def test_one_underuse_rule_per_serving_lane(rules):
     assert lanes == {"gpu-primary", "gpu-secondary", "mac-primary"}
 
 
-def test_capacity_idle_critical_rule_uses_real_gpu_duty_and_critical_defaults(rules):
-    rule = rules[CAPACITY_IDLE_CRITICAL_UID]
+def test_capacity_idle_critical_rule_uses_real_gpu_duty_and_serving_defaults(rules):
+    rule = rules[CAPACITY_IDLE_UID]
     query, threshold = rule["data"]
 
     assert query["model"]["expr"] == (
@@ -183,7 +183,7 @@ def test_capacity_idle_critical_rule_uses_real_gpu_duty_and_critical_defaults(ru
     }
     assert rule["for"] == "30m"
     assert rule["labels"] == {
-        "severity": "critical", "ntfy": "true", "repeat": "24h",
+        "severity": "info", "ntfy": "true", "repeat": "24h",
     }
     assert rule["annotations"] == {
         "__dashboardUid__": "local-llm-scoreboard",
@@ -217,7 +217,7 @@ def test_hourly_duty_report_excludes_proxies_and_waits_for_three_real_goal_lanes
     assert rule["for"] == "0s"
     assert rule["noDataState"] == "OK"
     assert rule["execErrState"] == "Error"
-    assert rule["labels"] == {"severity": "warning", "repeat": "1h"}
+    assert rule["labels"] == {"severity": "info", "repeat": "1h"}
     assert rule["annotations"]["summary"] == (
         "{{ $labels.accelerator }}: "
         "{{ humanizePercentage $values.A.Value }} over the last hour"
@@ -228,7 +228,7 @@ def test_hourly_duty_report_excludes_proxies_and_waits_for_three_real_goal_lanes
 def test_underuse_rules_inherit_the_noncritical_notification_policy(rules):
     for uid in UNDERUSE_RULE_UIDS:
         rule = rules[uid]
-        assert rule["labels"]["severity"] == "warning"
+        assert rule["labels"]["severity"] == "info"
         assert "notification_settings" not in rule
 
 
@@ -256,22 +256,22 @@ def test_lane_underuse_links_its_scoreboard_panel(rules, uid, panel_id):
     )
 
 
-@pytest.mark.parametrize("uid", sorted(MAIN_CRITICAL_ANNOTATIONS))
-def test_other_critical_alerts_inherit_policy_and_keep_annotations(rules, uid):
+@pytest.mark.parametrize("uid", sorted(SERVING_ANNOTATIONS))
+def test_other_serving_alerts_inherit_policy_and_keep_annotations(rules, uid):
     rule = rules[uid]
     assert "notification_settings" not in rule
-    assert rule["annotations"] == MAIN_CRITICAL_ANNOTATIONS[uid]
+    assert rule["annotations"] == SERVING_ANNOTATIONS[uid]
     expected_for = "15m" if uid == "serving-queue-growing" else "0s"
     assert rule["for"] == expected_for
     assert "keepFiringFor" not in rule
 
 
-@pytest.mark.parametrize("uid", sorted(WARNING_KPI_ANNOTATIONS))
-def test_kpi_absence_rules_keep_dashboard_annotations_and_warning_policy(rules, uid):
+@pytest.mark.parametrize("uid", sorted(MISSING_KPI_ANNOTATIONS))
+def test_kpi_absence_rules_keep_dashboard_annotations_and_alert_policy(rules, uid):
     rule = rules[uid]
-    assert rule["labels"] == {"severity": "warning", "ntfy": "true"}
+    assert rule["labels"] == {"severity": "alert", "ntfy": "true"}
     assert "notification_settings" not in rule
-    assert rule["annotations"] == WARNING_KPI_ANNOTATIONS[uid]
+    assert rule["annotations"] == MISSING_KPI_ANNOTATIONS[uid]
 
 
 def test_running_requests_is_the_only_underuse_family():
@@ -292,7 +292,7 @@ def test_running_requests_is_the_only_underuse_family():
                 )
                 if rule["uid"] == PROMPT_CACHE_RULE_UID:
                     continue
-                if rule["uid"] == CAPACITY_IDLE_CRITICAL_UID:
+                if rule["uid"] == CAPACITY_IDLE_UID:
                     continue
                 if evaluator.get("type") == "lt" and (
                     "accelerator:" in expression
@@ -418,14 +418,14 @@ def test_running_request_absence_is_independent_for_each_serving_lane(rules):
 
 def test_severity_labels_and_condition_references(rules):
     for uid, rule in rules.items():
-        if uid == CAPACITY_IDLE_CRITICAL_UID:
+        if uid == CAPACITY_IDLE_UID:
             expected_labels = {
-                "severity": "critical", "ntfy": "true", "repeat": "24h",
+                "severity": "info", "ntfy": "true", "repeat": "24h",
             }
         elif uid == HOURLY_DUTY_UID:
-            expected_labels = {"severity": "warning", "repeat": "1h"}
+            expected_labels = {"severity": "info", "repeat": "1h"}
         else:
-            expected_severity = "warning" if uid in WARNING_KPI_RULE_UIDS else "critical"
+            expected_severity = "alert" if uid in MISSING_KPI_RULE_UIDS else "info"
             expected_labels = {"severity": expected_severity, "ntfy": "true"}
         assert rule["labels"] == expected_labels
         assert rule["execErrState"] == "Error"
@@ -585,7 +585,7 @@ def test_health_check_spend_delivers_and_links_like_the_spend_rules(spend_rules)
     rule = spend_rules["pay-per-token-spend-health-check"]
     keys = {"__dashboardUid__", "__panelId__"} & set(rule["annotations"])
     assert keys == {"__dashboardUid__", "__panelId__"}
-    assert rule["labels"]["severity"] == "warning"
+    assert rule["labels"]["severity"] == "info"
     for uid in ["pay-per-token-spend-warning", "pay-per-token-spend-critical"]:
         spend = spend_rules[uid]
         assert rule["labels"]["ntfy"] == spend["labels"]["ntfy"]
@@ -605,7 +605,7 @@ def test_hermes_agent_missing_alert_covers_roster_down_and_identity_signals():
     assert rule["for"] == "30m"
     assert rule["data"][0]["datasourceUid"] == "victoriametrics"
     assert rule["condition"] == "B"
-    assert rule["labels"] == {"severity": "warning", "ntfy": "true"}
+    assert rule["labels"] == {"severity": "alert", "ntfy": "true"}
     assert "notification_settings" not in rule
     assert rule["annotations"]["__dashboardUid__"] == "hermes-fleet"
     assert rule["annotations"]["__panelId__"] == "8"

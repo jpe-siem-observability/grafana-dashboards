@@ -61,7 +61,7 @@ def test_tracker_exporter_rules_detect_only_the_expected_conditions():
             "type": evaluator,
             "params": params,
         }
-        assert rule["labels"] == {"severity": "warning"}
+        assert rule["labels"] == {"severity": "alert"}
         assert "notification_settings" not in rule
         assert rule["noDataState"] == "OK"
         assert rule["execErrState"] == "Error"

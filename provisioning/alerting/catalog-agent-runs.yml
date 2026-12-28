@@ -47,7 +47,7 @@ groups:
         noDataState: OK
         execErrState: Error
         labels:
-          severity: critical
+          severity: alert
           ntfy: "true"
         annotations:
           monitored_agents: >-

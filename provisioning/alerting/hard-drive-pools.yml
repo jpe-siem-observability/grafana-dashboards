@@ -1,5 +1,5 @@
 # Grafana file-provisioned alert rules (unified alerting).
-# Databases, queues and fresh logs belong on solid state disks. Warnings repeat once a day.
+# Databases, queues and fresh logs belong on solid state disks. The rules repeat once a day.
 apiVersion: 1
 groups:
   - orgId: 1
@@ -39,7 +39,7 @@ groups:
         noDataState: OK
         execErrState: Error
         labels:
-          severity: warning
+          severity: info
         annotations:
           summary: >-
             Guest {{ $labels.vmid }} on {{ $labels.instance }} wrote {{ $values.A.Value | humanize1024 }}B to {{ $labels.zpool }} in 24 hours
@@ -79,7 +79,7 @@ groups:
         noDataState: OK
         execErrState: Error
         labels:
-          severity: warning
+          severity: info
         annotations:
           summary: >-
             The busiest hard drive of {{ $labels.instance }} was {{ $values.A.Value | humanizePercentage }} busy over 6 hours

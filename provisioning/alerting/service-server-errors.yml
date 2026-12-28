@@ -3,8 +3,8 @@
 #
 # Traefik counts every answer of every service behind it. A service fails when
 # more than 20 percent of its answers in five minutes are 5xx and there are at
-# least 50 of them; below 50 the query returns 0. Object storage is critical
-# because other services keep their data there. Each alert stays on for 24
+# least 50 of them; below 50 the query returns 0. Object storage has its
+# own rule because other services keep their data there. Each alert stays on for 24
 # hours, so bursts post once a day.
 apiVersion: 1
 groups:
@@ -48,7 +48,7 @@ groups:
         noDataState: OK
         execErrState: Error
         labels:
-          severity: critical
+          severity: alert
           repeat: 24h
         annotations:
           summary: >-
@@ -93,7 +93,7 @@ groups:
         noDataState: OK
         execErrState: Error
         labels:
-          severity: warning
+          severity: alert
         annotations:
           summary: >-
             {{ $labels.service }} answered more than a fifth of its requests with a server error

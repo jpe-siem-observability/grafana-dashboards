@@ -46,7 +46,7 @@ groups:
         noDataState: OK
         execErrState: Error
         labels:
-          severity: warning
+          severity: info
           ntfy: "true"
         annotations:
           __dashboardUid__: local-llm-scoreboard
