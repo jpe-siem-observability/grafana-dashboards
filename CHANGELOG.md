@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.76.0](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.75.0...v1.76.0) (2026-12-28)
+
+
+### Features
+
+* add Claude cache waste visibility ([#297](https://github.com/jpe-siem-observability/grafana-dashboards/issues/297)) ([87c125d](https://github.com/jpe-siem-observability/grafana-dashboards/commit/87c125d7f734022ab6c15daef33e88c7946e2546))
+* **alerting:** give every rule one of three levels ([#303](https://github.com/jpe-siem-observability/grafana-dashboards/issues/303)) ([7b56149](https://github.com/jpe-siem-observability/grafana-dashboards/commit/7b56149cb86502b918fe82e497f279928db2b280))
+
 ## [1.75.0](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.74.1...v1.75.0) (2026-12-28)
 
 
