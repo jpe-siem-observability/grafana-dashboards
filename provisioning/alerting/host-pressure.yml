@@ -1,0 +1,353 @@
+# Grafana file-provisioned alerts for machine resource states that need action.
+# The grafana_stack role copies this file into /var/lib/grafana/provisioning/alerting.
+apiVersion: 1
+groups:
+  - orgId: 1
+    name: host-pressure
+    folder: Alerting
+    interval: 1m
+    rules:
+      - uid: host-memory-low
+        title: Server or guest memory available below 5 percent
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 900
+              to: 0
+            datasourceUid: victoriametrics
+            model:
+              expr: >-
+                min by (nodename, guest, instance) (
+                  avg_over_time((
+                    node_memory_MemAvailable_bytes{job=~"guest_node_exporter|pve_node_exporter"}
+                    / node_memory_MemTotal_bytes{job=~"guest_node_exporter|pve_node_exporter"}
+                  )[15m:])
+                )
+              instant: true
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 0
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: lt
+                    params: [0.05]
+              refId: B
+        for: 5m
+        noDataState: OK
+        execErrState: Error
+        labels:
+          severity: critical
+        annotations:
+          __dashboardUid__: homelab-overview
+          __panelId__: "15"
+          summary: >-
+            Machine {{ if $labels.nodename }}{{ $labels.nodename }}{{ else if $labels.guest }}{{ $labels.guest }}{{ else }}{{ $labels.instance }}{{ end }} has {{ $values.A.Value | humanizePercentage }} memory available, below 5%; first check the largest memory users.
+      - uid: host-memory-pressure
+        title: Server or guest memory stalls above 0.2 seconds per second
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 900
+              to: 0
+            datasourceUid: victoriametrics
+            model:
+              expr: >-
+                max by (nodename, guest, instance) (
+                  rate(node_pressure_memory_stalled_seconds_total{job=~"guest_node_exporter|pve_node_exporter"}[15m])
+                )
+              instant: true
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 0
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: gt
+                    params: [0.2]
+              refId: B
+        for: 5m
+        noDataState: OK
+        execErrState: Error
+        labels:
+          severity: critical
+        annotations:
+          __dashboardUid__: homelab-overview
+          __panelId__: "15"
+          summary: >-
+            Machine {{ if $labels.nodename }}{{ $labels.nodename }}{{ else if $labels.guest }}{{ $labels.guest }}{{ else }}{{ $labels.instance }}{{ end }} has memory stalls of {{ printf "%.2f" $values.A.Value }} s/s, above 0.2 s/s; first check memory consumers.
+      - uid: mac-memory-critical
+        title: Mac memory pressure at critical level
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: victoriametrics
+            model:
+              expr: max by (instance) (macmon_memory_pressure_level{job="macmon"})
+              instant: true
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 0
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: gte
+                    params: [4]
+              refId: B
+        for: 5m
+        noDataState: OK
+        execErrState: Error
+        labels:
+          severity: critical
+        annotations:
+          __dashboardUid__: model-residency-memory
+          __panelId__: "3"
+          summary: >-
+            Machine {{ $labels.instance }} reports memory pressure level {{ printf "%.0f" $values.A.Value }} (critical threshold 4); first check the largest memory users.
+      - uid: host-cpu-pressure
+        title: Server or guest CPU waiting above 0.6 seconds per second
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 900
+              to: 0
+            datasourceUid: victoriametrics
+            model:
+              expr: >-
+                max by (nodename, guest, instance) (
+                  rate(node_pressure_cpu_waiting_seconds_total{job=~"guest_node_exporter|pve_node_exporter"}[15m])
+                )
+              instant: true
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 0
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: gt
+                    params: [0.6]
+              refId: B
+        for: 15m
+        noDataState: OK
+        execErrState: Error
+        labels:
+          severity: critical
+        annotations:
+          __dashboardUid__: homelab-overview
+          __panelId__: "27"
+          summary: >-
+            Machine {{ if $labels.nodename }}{{ $labels.nodename }}{{ else if $labels.guest }}{{ $labels.guest }}{{ else }}{{ $labels.instance }}{{ end }} has CPU wait pressure of {{ printf "%.2f" $values.A.Value }} s/s, above 0.6 s/s; first check CPU-bound work.
+      - uid: mac-cpu-load-critical
+        title: Mac five-minute load above 64
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 900
+              to: 0
+            datasourceUid: victoriametrics
+            model:
+              expr: max by (host) (node_load5)
+              instant: true
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 0
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: gt
+                    params: [64]
+              refId: B
+        for: 15m
+        noDataState: OK
+        execErrState: Error
+        labels:
+          severity: critical
+        annotations:
+          __dashboardUid__: macos-ui-stalls
+          __panelId__: "6"
+          summary: >-
+            Machine {{ $labels.host }} has a five-minute load average of {{ printf "%.1f" $values.A.Value }} tasks, above 64 tasks; first check runaway and blocked workloads.
+      - uid: host-disk-low
+        title: Server or guest filesystem below 5 percent free
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 900
+              to: 0
+            datasourceUid: victoriametrics
+            model:
+              expr: >-
+                bottomk(1,
+                  (
+                    node_filesystem_avail_bytes{job=~"guest_node_exporter|pve_node_exporter", fstype=~"^(ext4|xfs|zfs|btrfs)$", mountpoint!~"^/(bulk|rpool)(/|$)|^/var/log/atop(/|$)"}
+                    / node_filesystem_size_bytes{job=~"guest_node_exporter|pve_node_exporter", fstype=~"^(ext4|xfs|zfs|btrfs)$", mountpoint!~"^/(bulk|rpool)(/|$)|^/var/log/atop(/|$)"}
+                  )
+                  and on (instance, device, mountpoint)
+                  (node_filesystem_readonly{job=~"guest_node_exporter|pve_node_exporter", fstype=~"^(ext4|xfs|zfs|btrfs)$", mountpoint!~"^/(bulk|rpool)(/|$)|^/var/log/atop(/|$)"} == 0)
+                ) by (nodename, guest, instance) < 0.05
+              instant: true
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 0
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: lt
+                    params: [0.05]
+              refId: B
+        for: 15m
+        noDataState: OK
+        execErrState: Error
+        labels:
+          severity: critical
+        annotations:
+          __dashboardUid__: homelab-overview
+          __panelId__: "11"
+          summary: >-
+            Machine {{ if $labels.nodename }}{{ $labels.nodename }}{{ else if $labels.guest }}{{ $labels.guest }}{{ else }}{{ $labels.instance }}{{ end }} has {{ $values.A.Value | humanizePercentage }} free on a writable filesystem (limit 5%); first check and clean its lowest-space mount.
+      - uid: mac-cpu-hot
+        title: Mac CPU temperature above 100 degrees Celsius
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 900
+              to: 0
+            datasourceUid: victoriametrics
+            model:
+              expr: max by (instance) (avg_over_time(macmon_cpu_temp_celsius{job="macmon"}[15m]))
+              instant: true
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 0
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: gt
+                    params: [100]
+              refId: B
+        for: 5m
+        noDataState: OK
+        execErrState: Error
+        labels:
+          severity: critical
+        annotations:
+          __dashboardUid__: macos-ui-stalls
+          __panelId__: "16"
+          summary: >-
+            Machine {{ $labels.instance }} has a 15-minute average CPU temperature of {{ printf "%.1f" $values.A.Value }} °C, above 100 °C; first check cooling and sustained CPU load.
+      - uid: gpu-hot
+        title: GPU temperature above 88 degrees Celsius
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 900
+              to: 0
+            datasourceUid: victoriametrics
+            model:
+              expr: max by (instance) (avg_over_time(DCGM_FI_DEV_GPU_TEMP{job="dcgm_exporter"}[15m]))
+              instant: true
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 0
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: gt
+                    params: [88]
+              refId: B
+        for: 5m
+        noDataState: OK
+        execErrState: Error
+        labels:
+          severity: critical
+        annotations:
+          __dashboardUid__: gpu-hardware
+          __panelId__: "25"
+          summary: >-
+            Machine {{ $labels.instance }} has a 15-minute average GPU temperature of {{ printf "%.1f" $values.A.Value }} °C, above 88 °C; first check cooling and sustained GPU load.
+      - uid: host-no-readings
+        title: Server or Mac exporter has no readings
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 1800
+              to: 0
+            datasourceUid: victoriametrics
+            model:
+              expr: min by (instance, nodename, guest, host) (up{job=~"pve_node_exporter|macmon"})
+              instant: true
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 0
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: eq
+                    params: [0]
+              refId: B
+        for: 30m
+        noDataState: Alerting
+        execErrState: Error
+        labels:
+          severity: critical
+        annotations:
+          __dashboardUid__: telemetry-health
+          __panelId__: "1"
+          summary: >-
+            {{ if $labels.instance }}Machine {{ $labels.instance }} has 0 successful scrapes in the current check (limit 1) for 30m; first check the exporter and scrape target.{{ else }}Machine telemetry has 0 readings for 30m (limit: at least 1); first check the exporter jobs and scrape targets.{{ end }}
