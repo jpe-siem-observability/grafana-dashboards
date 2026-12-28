@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.74.1](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.74.0...v1.74.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* **alerting:** drop the alert on the number of Claude sessions ([#304](https://github.com/jpe-siem-observability/grafana-dashboards/issues/304)) ([0a73dda](https://github.com/jpe-siem-observability/grafana-dashboards/commit/0a73dda376ce63432a43459e60f0b678ed62a2fe))
+
 ## [1.74.0](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.73.1...v1.74.0) (2026-12-26)
 
 
