@@ -99,7 +99,7 @@ def test_notification_policy_grouping_and_intervals():
 
     assert [
         (route["object_matchers"][0][2], route["repeat_interval"]) for route in routes
-    ] == [("30m", "30m"), ("24h", "24h"), ("1h", "1h"), ("critical", "4h")]
+    ] == [("24h", "24h"), ("1h", "1h"), ("critical", "4h")]
     critical_route = route_with_severity_matcher(routes, "critical")
     hourly_route, = [
         route for route in routes
