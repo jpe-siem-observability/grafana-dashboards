@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.75.0](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.74.1...v1.75.0) (2026-12-28)
+
+
+### Features
+
+* **alerting:** report machines in a critical state ([#306](https://github.com/jpe-siem-observability/grafana-dashboards/issues/306)) ([e6ddeaf](https://github.com/jpe-siem-observability/grafana-dashboards/commit/e6ddeaf06791c89dcf9c2332ea00c6502642fe37))
+
 ## [1.74.1](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.74.0...v1.74.1) (2026-12-28)
 
 
