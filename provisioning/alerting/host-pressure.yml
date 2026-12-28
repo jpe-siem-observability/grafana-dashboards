@@ -112,7 +112,7 @@ groups:
               conditions:
                 - evaluator:
                     type: gte
-                    params: [4]
+                    params: [2]
               refId: B
         for: 5m
         noDataState: OK
@@ -123,7 +123,7 @@ groups:
           __dashboardUid__: model-residency-memory
           __panelId__: "3"
           summary: >-
-            Machine {{ $labels.instance }} reports memory pressure level {{ printf "%.0f" $values.A.Value }} (critical threshold 4); first check the largest memory users.
+            Machine {{ $labels.instance }} reports memory pressure level {{ printf "%.0f" $values.A.Value }} (2 is critical); first check the largest memory users.
       - uid: host-cpu-pressure
         title: Server or guest CPU waiting above 0.6 seconds per second
         condition: B
@@ -173,7 +173,7 @@ groups:
               to: 0
             datasourceUid: victoriametrics
             model:
-              expr: max by (host) (node_load5)
+              expr: max by (host) (node_load5{host!=""})
               instant: true
               refId: A
           - refId: B
@@ -210,14 +210,13 @@ groups:
             datasourceUid: victoriametrics
             model:
               expr: >-
-                bottomk(1,
+                min by (nodename, guest, instance, mountpoint) (
                   (
-                    node_filesystem_avail_bytes{job=~"guest_node_exporter|pve_node_exporter", fstype=~"^(ext4|xfs|zfs|btrfs)$", mountpoint!~"^/(bulk|rpool)(/|$)|^/var/log/atop(/|$)"}
-                    / node_filesystem_size_bytes{job=~"guest_node_exporter|pve_node_exporter", fstype=~"^(ext4|xfs|zfs|btrfs)$", mountpoint!~"^/(bulk|rpool)(/|$)|^/var/log/atop(/|$)"}
+                    node_filesystem_avail_bytes{job=~"guest_node_exporter|pve_node_exporter", fstype=~"ext4|xfs|zfs|btrfs", mountpoint!~"/(bulk|rpool)(/.*)?|/var/log/atop(/.*)?"}
+                    / node_filesystem_size_bytes
                   )
-                  and on (instance, device, mountpoint)
-                  (node_filesystem_readonly{job=~"guest_node_exporter|pve_node_exporter", fstype=~"^(ext4|xfs|zfs|btrfs)$", mountpoint!~"^/(bulk|rpool)(/|$)|^/var/log/atop(/|$)"} == 0)
-                ) by (nodename, guest, instance) < 0.05
+                  unless on (instance, device, mountpoint) (node_filesystem_readonly == 1)
+                )
               instant: true
               refId: A
           - refId: B
@@ -242,7 +241,7 @@ groups:
           __dashboardUid__: homelab-overview
           __panelId__: "11"
           summary: >-
-            Machine {{ if $labels.nodename }}{{ $labels.nodename }}{{ else if $labels.guest }}{{ $labels.guest }}{{ else }}{{ $labels.instance }}{{ end }} has {{ $values.A.Value | humanizePercentage }} free on a writable filesystem (limit 5%); first check and clean its lowest-space mount.
+            Machine {{ if $labels.nodename }}{{ $labels.nodename }}{{ else if $labels.guest }}{{ $labels.guest }}{{ else }}{{ $labels.instance }}{{ end }} has {{ $values.A.Value | humanizePercentage }} free on {{ $labels.mountpoint }} (limit 5%); first check what grew there.
       - uid: mac-cpu-hot
         title: Mac CPU temperature above 100 degrees Celsius
         condition: B
