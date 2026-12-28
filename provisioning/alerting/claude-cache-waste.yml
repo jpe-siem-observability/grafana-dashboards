@@ -12,7 +12,7 @@ groups:
         noDataState: OK
         execErrState: Error
         labels:
-          severity: warning
+          severity: info
         annotations:
           summary: >-
             {{ printf "%.0f" $values.A.Value }} tokens were written to the
@@ -51,7 +51,7 @@ groups:
         noDataState: OK
         execErrState: Error
         labels:
-          severity: warning
+          severity: info
         annotations:
           summary: >-
             {{ printf "%.0f" $values.A.Value }} tokens were written again after
@@ -90,7 +90,7 @@ groups:
         noDataState: OK
         execErrState: Error
         labels:
-          severity: warning
+          severity: info
         annotations:
           summary: >-
             {{ printf "%.0f" $values.A.Value }} tokens were written after the

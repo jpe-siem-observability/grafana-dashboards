@@ -3,7 +3,7 @@
 # finished run, as per-window samples of automation_run_callbacks by run_status.
 # Cribl can write a rare sample minutes after its timestamp, so the window is 30m.
 # Cribl remote-writes these span metrics to VictoriaMetrics, not to Prometheus.
-# ansible-proxmox-apps copies this file into /var/lib/grafana/provisioning/alerting.
+# The grafana_stack role copies this file into /var/lib/grafana/provisioning/alerting.
 apiVersion: 1
 groups:
   - orgId: 1
@@ -43,7 +43,7 @@ groups:
         noDataState: OK
         execErrState: Error
         labels:
-          severity: warning
+          severity: info
         annotations:
           __dashboardUid__: telemetry-health
           __panelId__: "1"

@@ -1,5 +1,33 @@
 # Changelog
 
+## [1.75.0](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.74.1...v1.75.0) (2026-12-28)
+
+
+### Features
+
+* **alerting:** report machines in a critical state ([#306](https://github.com/jpe-siem-observability/grafana-dashboards/issues/306)) ([e6ddeaf](https://github.com/jpe-siem-observability/grafana-dashboards/commit/e6ddeaf06791c89dcf9c2332ea00c6502642fe37))
+
+## [1.74.1](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.74.0...v1.74.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* **alerting:** drop the alert on the number of Claude sessions ([#304](https://github.com/jpe-siem-observability/grafana-dashboards/issues/304)) ([0a73dda](https://github.com/jpe-siem-observability/grafana-dashboards/commit/0a73dda376ce63432a43459e60f0b678ed62a2fe))
+
+## [1.74.0](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.73.1...v1.74.0) (2026-12-26)
+
+
+### Features
+
+* **nix:** take the release from the shared pins ([#300](https://github.com/jpe-siem-observability/grafana-dashboards/issues/300)) ([288f687](https://github.com/jpe-siem-observability/grafana-dashboards/commit/288f687446d60d1b53bc3702c2a33f2404a8b197))
+
+## [1.73.1](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.73.0...v1.73.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* **alerting:** print the goal line of the hourly duty report ([#298](https://github.com/jpe-siem-observability/grafana-dashboards/issues/298)) ([500b2d8](https://github.com/jpe-siem-observability/grafana-dashboards/commit/500b2d8921dee07c17b0f7ed29a7a0ca7a3caf63))
+
 ## [1.73.0](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.72.1...v1.73.0) (2026-12-26)
 
 

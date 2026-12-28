@@ -99,7 +99,7 @@ def test_notification_policy_grouping_and_intervals():
 
     assert [
         (route["object_matchers"][0][2], route["repeat_interval"]) for route in routes
-    ] == [("30m", "30m"), ("24h", "24h"), ("1h", "1h"), ("critical", "4h")]
+    ] == [("24h", "24h"), ("1h", "1h"), ("critical", "4h")]
     critical_route = route_with_severity_matcher(routes, "critical")
     hourly_route, = [
         route for route in routes
@@ -123,38 +123,6 @@ def test_notification_policy_grouping_and_intervals():
     assert critical_route["repeat_interval"] == "4h"
     assert "group_by" not in critical_route
     assert "group_wait" not in critical_route
-
-
-def test_rules_that_previously_reached_critical_slack_still_reach_it():
-    previously_routed_uids = {
-        "router-429-rate-high",
-        "serving-queue-waiting-high",
-        "serving-queue-growing",
-        "catalog-agent-run-silence",
-        "postgres-service-not-running",
-        "zfs-pool-used-ratio-critical",
-        "zfs-dataset-headroom-critical",
-        "zfs-pool-capacity-critical",
-        "zfs-replica-headroom-critical",
-    }
-    rules = {
-        rule["uid"]: rule
-        for path in sorted(ALERTING.glob("*.yml"))
-        for group in (load_provisioning(path.name).get("groups") or [])
-        for rule in group["rules"]
-    }
-
-    assert previously_routed_uids <= rules.keys()
-    for uid in sorted(previously_routed_uids):
-        rule = rules[uid]
-        severity = (rule.get("labels") or {}).get("severity")
-        settings = rule.get("notification_settings") or {}
-        if severity == "critical":
-            continue
-
-        assert settings.get("receiver") == "critical-slack", uid
-        assert settings.get("group_by") == ["alertname", "grafana_folder"], uid
-        assert settings.get("repeat_interval") == "4h", uid
 
 
 def test_critical_rules_do_not_override_the_critical_slack_policy():

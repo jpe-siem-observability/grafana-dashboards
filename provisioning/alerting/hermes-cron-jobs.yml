@@ -10,7 +10,7 @@ groups:
         condition: B
         for: 15m
         labels:
-          severity: warning
+          severity: alert
         annotations:
           __dashboardUid__: hermes-cron-jobs
           __panelId__: "4"

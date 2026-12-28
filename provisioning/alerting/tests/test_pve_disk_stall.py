@@ -12,7 +12,7 @@ def test_warns_when_a_pve_host_stays_stalled_on_disk():
     assert rule["uid"] == "pve-host-disk-stall-high"
     assert query["model"]["expr"] == 'rate(node_pressure_io_stalled_seconds_total{job="pve_node_exporter"}[30m])'
     assert evaluation["model"]["conditions"][0]["evaluator"] == {"type": "gt", "params": [0.4]}
-    assert (rule["for"], rule["labels"]["severity"]) == ("30m", "warning")
+    assert (rule["for"], rule["labels"]["severity"]) == ("30m", "alert")
 
 
 def test_links_the_panel_that_plots_the_stalled_share():

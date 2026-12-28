@@ -1,4 +1,4 @@
-"""Validate the prompt cache hit rate panel and its low-cache warning rule."""
+"""Validate the prompt cache hit rate panel and its low-cache rule."""
 
 import json
 from pathlib import Path
@@ -122,9 +122,9 @@ def test_low_cache_rule_queries_the_four_hour_ratio(group_and_rule):
     assert model["conditions"][0]["evaluator"] == {"type": "lt", "params": [0.8]}
 
 
-def test_low_cache_rule_stays_in_the_warning_only_digest_tier(group_and_rule):
+def test_low_cache_rule_stays_in_the_info_only_digest_tier(group_and_rule):
     _, rule = group_and_rule
-    assert rule["labels"] == {"severity": "warning"}
+    assert rule["labels"] == {"severity": "info"}
     assert "notification_settings" not in rule
     assert rule["noDataState"] == "OK"
     assert rule["execErrState"] == "Error"

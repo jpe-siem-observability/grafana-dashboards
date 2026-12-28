@@ -10,7 +10,7 @@ groups:
         condition: B
         for: 5m
         labels:
-          severity: critical
+          severity: alert
           ntfy: "true"
         annotations:
           __dashboardUid__: postgres-resilience
@@ -51,7 +51,7 @@ groups:
         condition: B
         for: 10m
         labels:
-          severity: warning
+          severity: alert
         annotations:
           __dashboardUid__: postgres-resilience
           __panelId__: "2"

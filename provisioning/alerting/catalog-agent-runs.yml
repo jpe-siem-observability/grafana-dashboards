@@ -1,5 +1,5 @@
 # Grafana file-provisioned alert rule (unified alerting).
-# ansible-proxmox-apps copies this file into /var/lib/grafana/provisioning/alerting.
+# The grafana_stack role copies this file into /var/lib/grafana/provisioning/alerting.
 apiVersion: 1
 groups:
   - orgId: 1
@@ -47,7 +47,7 @@ groups:
         noDataState: OK
         execErrState: Error
         labels:
-          severity: critical
+          severity: alert
           ntfy: "true"
         annotations:
           monitored_agents: >-

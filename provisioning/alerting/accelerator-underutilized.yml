@@ -1,5 +1,5 @@
 # Grafana file-provisioned model-serving alert rules (unified alerting).
-# ansible-proxmox-apps copies this file into /var/lib/grafana/provisioning/alerting.
+# The grafana_stack role copies this file into /var/lib/grafana/provisioning/alerting.
 apiVersion: 1
 # Grafana keeps a provisioned rule in its database until deleteRules lists it,
 # so retired uids stay here with the org that provisioned them.
@@ -20,13 +20,13 @@ groups:
     folder: Alerting
     interval: 1m
     rules:
-      - <<: &critical-alert-defaults
+      - <<: &serving-alert-defaults
           condition: B
           for: 0s
           noDataState: OK
           execErrState: Error
-          labels: &critical-alert-labels
-            severity: critical
+          labels: &serving-alert-labels
+            severity: info
             ntfy: "true"
         uid: accelerator-slot-underuse-gpu-primary
         title: Serving lane gpu-primary average running requests below 8 over 4 hours
@@ -60,8 +60,7 @@ groups:
         for: 15m
         keepFiringFor: 24h
         labels:
-          <<: *critical-alert-labels
-          severity: warning
+          <<: *serving-alert-labels
         annotations: &slot-duty-annotations
           __dashboardUid__: local-llm-scoreboard
           __panelId__: "1"
@@ -69,14 +68,13 @@ groups:
             {{ $labels.accelerator }} average running requests over 4 hours are below the alert threshold
           description: >-
             The 4-hour average of llm:requests_running on {{ $labels.accelerator }} is below that lane's alert threshold.
-      - <<: *critical-alert-defaults
+      - <<: *serving-alert-defaults
         uid: accelerator-slot-underuse-gpu-secondary
         title: Serving lane gpu-secondary average running requests below 2 over 4 hours
         for: 15m
         keepFiringFor: 24h
         labels:
-          <<: *critical-alert-labels
-          severity: warning
+          <<: *serving-alert-labels
         annotations:
           <<: *slot-duty-annotations
           __panelId__: "2"
@@ -102,14 +100,13 @@ groups:
                     params:
                       - 2
               refId: B
-      - <<: *critical-alert-defaults
+      - <<: *serving-alert-defaults
         uid: accelerator-slot-underuse-mac-primary
         title: Serving lane mac-primary average running requests below 1 over 4 hours
         for: 15m
         keepFiringFor: 24h
         labels:
-          <<: *critical-alert-labels
-          severity: warning
+          <<: *serving-alert-labels
         annotations:
           <<: *slot-duty-annotations
           __panelId__: "3"
@@ -140,12 +137,12 @@ groups:
     folder: Alerting
     interval: 1m
     rules:
-      - <<: *critical-alert-defaults
+      - <<: *serving-alert-defaults
         uid: accelerator-lane-idle-critical
         title: Serving lane capacity duty below 25% over 12 hours
         for: 30m
         labels:
-          <<: *critical-alert-labels
+          <<: *serving-alert-labels
           repeat: 24h
         annotations:
           __dashboardUid__: local-llm-scoreboard
@@ -186,7 +183,7 @@ groups:
         noDataState: OK
         execErrState: Error
         labels:
-          severity: warning
+          severity: info
           repeat: 1h
         annotations:
           __dashboardUid__: local-llm-scoreboard
@@ -225,7 +222,7 @@ groups:
     folder: Alerting
     interval: 1m
     rules:
-      - <<: *critical-alert-defaults
+      - <<: *serving-alert-defaults
         uid: accelerator-token-kpi-missing
         title: Serving lane token utilization KPI absent for 30 minutes
         data:
@@ -260,8 +257,8 @@ groups:
               refId: B
         noDataState: OK
         labels:
-          <<: *critical-alert-labels
-          severity: warning
+          <<: *serving-alert-labels
+          severity: alert
         annotations:
           __dashboardUid__: local-llm-kpi-trends
           __panelId__: "1"
@@ -274,7 +271,7 @@ groups:
     folder: Alerting
     interval: 1m
     rules:
-      - <<: *critical-alert-defaults
+      - <<: *serving-alert-defaults
         uid: accelerator-requests-running-missing
         title: Serving lane running requests absent for 30 minutes
         data:
@@ -290,8 +287,8 @@ groups:
           - *positive-result
         noDataState: OK
         labels:
-          <<: *critical-alert-labels
-          severity: warning
+          <<: *serving-alert-labels
+          severity: alert
         annotations:
           __dashboardUid__: local-llm-scoreboard
           __panelId__: "1"
@@ -304,7 +301,7 @@ groups:
     folder: Alerting
     interval: 1m
     rules:
-      - <<: *critical-alert-defaults
+      - <<: *serving-alert-defaults
         uid: router-429-rate-high
         title: Router HTTP 429 rate exceeds configured threshold
         data:
@@ -339,7 +336,7 @@ groups:
     folder: Alerting
     interval: 1m
     rules:
-      - <<: *critical-alert-defaults
+      - <<: *serving-alert-defaults
         uid: serving-queue-waiting-high
         title: Serving lanes have at least 120 waiting requests
         data:
@@ -362,7 +359,7 @@ groups:
           summary: Total waiting requests across instrumented serving lanes is at least 120
           description: >-
             Total llm:requests_waiting across all serving lanes has reached 120.
-      - <<: *critical-alert-defaults
+      - <<: *serving-alert-defaults
         uid: serving-queue-growing
         title: Serving queue arrivals outpace completions over 15 minutes
         data:
@@ -392,7 +389,7 @@ groups:
         condition: B
         for: 30m
         labels:
-          severity: warning
+          severity: info
         annotations:
           __dashboardUid__: local-llm-scoreboard
           __panelId__: "19"

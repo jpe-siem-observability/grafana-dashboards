@@ -10,7 +10,7 @@ groups:
         condition: B
         for: 15m
         labels:
-          severity: warning
+          severity: alert
         annotations:
           __dashboardUid__: pgbackrest-backups
           __panelId__: "1"
@@ -59,7 +59,7 @@ groups:
         condition: B
         for: 15m
         labels:
-          severity: critical
+          severity: alert
           repeat: 24h
         annotations:
           __dashboardUid__: pgbackrest-backups
@@ -101,7 +101,7 @@ groups:
         condition: B
         for: 15m
         labels:
-          severity: critical
+          severity: alert
           repeat: 24h
         annotations:
           __dashboardUid__: pgbackrest-backups

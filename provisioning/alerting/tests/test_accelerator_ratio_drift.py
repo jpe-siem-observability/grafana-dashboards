@@ -106,7 +106,7 @@ def test_drift_summary_names_the_series_the_accelerator_and_the_slot_check(rule)
 
 
 def test_drift_delivery_follows_the_accelerator_alert_convention(rule):
-    # A warning needs no immediate action: it inherits the default notification
+    # An info needs no action: it inherits the default notification
     # policy (the alert hub, at most once a day) instead of the critical channel.
-    assert rule["labels"] == {"severity": "warning", "ntfy": "true"}
+    assert rule["labels"] == {"severity": "info", "ntfy": "true"}
     assert "notification_settings" not in rule
