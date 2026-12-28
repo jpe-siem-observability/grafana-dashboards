@@ -35,7 +35,7 @@ def rule():
     return rule
 
 
-def test_one_group_with_both_rules():
+def test_the_group_holds_only_the_cost_rule():
     document = load_provisioning("claude-usage-pace.yml")
     assert len(document["groups"]) == 1
     group = document["groups"][0]
@@ -43,10 +43,8 @@ def test_one_group_with_both_rules():
     assert group["orgId"] == 1
     assert group["folder"] == "Alerting"
     assert group["interval"] == "5m"
-    assert [rule["uid"] for rule in group["rules"]] == [
-        "claude-usage-pace-over-line",
-        "claude-sessions-at-once",
-    ]
+    assert [rule["uid"] for rule in group["rules"]] == ["claude-usage-pace-over-line"]
+    assert document["deleteRules"] == [{"orgId": 1, "uid": "claude-sessions-at-once"}]
 
 
 def test_query_a_costs_claude_usage_over_the_last_24_hours(rule):
@@ -85,13 +83,3 @@ def test_rule_links_the_burn_rate_panel(rule):
     assert annotations["__panelId__"] == "2"
     panels = load_dashboard("claude-subscription-burn")["panels"]
     assert any(panel["id"] == 2 for panel in panels)
-
-
-def test_sessions_at_once_reminds_every_30_minutes():
-    rules = load_provisioning("claude-usage-pace.yml")["groups"][0]["rules"]
-    rule = next(item for item in rules if item["uid"] == "claude-sessions-at-once")
-    assert rule["data"][1]["model"]["expression"] == "$A > 6"
-    assert rule["labels"] == {"severity": "critical", "repeat": "30m"}
-    route = load_provisioning("notification-policies.yml")["policies"][0]["routes"][0]
-    assert route["object_matchers"] == [["repeat", "=", "30m"]]
-    assert (route["receiver"], route["repeat_interval"]) == ("critical-slack", "30m")
