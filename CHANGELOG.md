@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.77.0](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.76.0...v1.77.0) (2026-12-29)
+
+
+### Features
+
+* show the top writers of the last day and the drive wear ([#309](https://github.com/jpe-siem-observability/grafana-dashboards/issues/309)) ([5072559](https://github.com/jpe-siem-observability/grafana-dashboards/commit/50725595e49a2c9dcbc05a6352046238a00fbfc3))
+
 ## [1.76.0](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.75.0...v1.76.0) (2026-12-28)
 
 
