@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.78.0](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.77.0...v1.78.0) (2026-12-30)
+
+
+### Features
+
+* **dashboards:** show Claude subscription use per account ([#311](https://github.com/jpe-siem-observability/grafana-dashboards/issues/311)) ([0a6c1aa](https://github.com/jpe-siem-observability/grafana-dashboards/commit/0a6c1aa09050d58a9d29170f32213e7baa735221))
+
 ## [1.77.0](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.76.0...v1.77.0) (2026-12-29)
 
 
