@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.81.0](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.80.0...v1.81.0) (2026-12-31)
+
+
+### Features
+
+* **alerting:** compare each agent's failed runs with the week before ([#320](https://github.com/jpe-siem-observability/grafana-dashboards/issues/320)) ([16aad2c](https://github.com/jpe-siem-observability/grafana-dashboards/commit/16aad2cd3997745bf5bd51eed4c85d1505e15c70))
+
 ## [1.80.0](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.79.1...v1.80.0) (2026-12-31)
 
 
