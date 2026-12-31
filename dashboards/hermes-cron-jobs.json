@@ -208,7 +208,7 @@
       "id": 4,
       "type": "table",
       "title": "Failing jobs without success in 6h",
-      "description": "Jobs with at least one failed run and no delivered or silent run during the last 6 hours.",
+      "description": "Jobs with at least one failed or timed-out run and no successful run during the last 6 hours.",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"

@@ -15,9 +15,9 @@ groups:
           __dashboardUid__: hermes-cron-jobs
           __panelId__: "4"
           summary: >-
-            Hermes cron job {{ $labels.job }} on {{ $labels.agent }} has failed without a delivered or silent run in 6 hours.
+            Hermes cron job {{ $labels.job }} on {{ $labels.agent }} has failed or timed out without a successful run in 6 hours.
           description: >-
-            {{ $values.A.Value }} failed runs were recorded without a delivered or silent run in 6 hours.
+            {{ $values.A.Value }} failed or timed-out runs were recorded without a successful run in 6 hours.
             Review the linked failing-jobs table.
         data:
           - refId: A
