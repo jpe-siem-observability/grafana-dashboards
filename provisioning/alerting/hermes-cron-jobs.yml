@@ -65,3 +65,67 @@ groups:
               refId: B
         noDataState: OK
         execErrState: Error
+  - orgId: 1
+    name: hermes-cron-weekly-failures
+    folder: Alerting
+    interval: 1h
+    rules:
+      - uid: hermes-cron-weekly-failures
+        title: Hermes agent runs failed more often than the week before
+        condition: C
+        for: 0s
+        labels:
+          severity: alert
+        annotations:
+          __dashboardUid__: hermes-cron-jobs
+          __panelId__: "3"
+          summary: >-
+            {{ $labels.agent }} had {{ printf "%.0f" $values.A.Value }} runs that failed or hit a time limit this week, compared with {{ printf "%.0f" $values.B.Value }} the week before.
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 1209600
+              to: 0
+            datasourceUid: victoriametrics
+            model:
+              editorMode: code
+              expr: >-
+                sum by (agent) (
+                  count_over_time(hermes_cron_run_outcome{outcome=~"failed|timed_out_.*"}[7d])
+                )
+                or on (agent)
+                (
+                  sum by (agent) (count_over_time(hermes_cron_run_outcome[14d])) * 0
+                )
+              instant: true
+              range: false
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 1209600
+              to: 0
+            datasourceUid: victoriametrics
+            model:
+              editorMode: code
+              expr: >-
+                sum by (agent) (
+                  count_over_time(hermes_cron_run_outcome{outcome=~"failed|timed_out_.*"}[7d] offset 7d)
+                )
+                or on (agent)
+                (
+                  sum by (agent) (count_over_time(hermes_cron_run_outcome[14d])) * 0
+                )
+              instant: true
+              range: false
+              refId: B
+          - refId: C
+            relativeTimeRange:
+              from: 0
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: math
+              expression: ($A - $B) >= 3
+              refId: C
+        noDataState: OK
+        execErrState: Error

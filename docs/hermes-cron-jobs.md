@@ -12,3 +12,6 @@ without it, the panel groups runs by the agent label on the gauge.
 The alert links to the failing-jobs table and fires when a job has failed or timed-out runs without a successful run in the last six hours.
 A run counts as successful when it is completed, delivered or silent. `completed` is recorded besides the delivery
 outcome of the same run, so the success rate leaves it out.
+
+An hourly alert compares each agent's last seven days with the seven days before. It fires when at least three more runs
+failed or hit a time limit, and links to the run outcomes panel.
