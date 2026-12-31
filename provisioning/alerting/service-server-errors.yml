@@ -102,3 +102,51 @@ groups:
             all its answers. The alert stays on for 24 hours after the last such five minutes.
           __dashboardUid__: telemetry-health
           __panelId__: "1"
+  # One MCP route serves many tools, so a tool that always times out is a tiny share of the answers.
+  - orgId: 1
+    name: mcp-timeouts
+    folder: Alerting
+    interval: 1m
+    rules:
+      - uid: mcp-timeouts
+        title: MCP requests time out
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 3600
+              to: 0
+            datasourceUid: victoriametrics
+            model:
+              expr: >-
+                sum by (service) (increase(traefik_service_requests_total{service=~"mcp-.*", code="504"}[1h]))
+              instant: true
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 0
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: gte
+                    params:
+                      - 3
+              refId: B
+        for: 0s
+        keepFiringFor: 24h
+        noDataState: OK
+        execErrState: Error
+        labels:
+          severity: alert
+        annotations:
+          summary: >-
+            {{ $labels.service }}: at least three requests in an hour got no answer in time
+          description: >-
+            Traefik gave up waiting and answered 504. Its access log names the path. The alert stays on for 24 hours
+            after the last such hour.
+          __dashboardUid__: telemetry-health
+          __panelId__: "1"
