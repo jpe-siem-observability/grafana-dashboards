@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.79.1](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.79.0...v1.79.1) (2026-12-31)
+
+
+### Bug Fixes
+
+* **dashboards:** count timed-out and completed Hermes runs ([#316](https://github.com/jpe-siem-observability/grafana-dashboards/issues/316)) ([c97c63c](https://github.com/jpe-siem-observability/grafana-dashboards/commit/c97c63c161a1f6e128ed1ba016f0478be5ecdd91))
+
 ## [1.79.0](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.78.0...v1.79.0) (2026-12-31)
 
 
