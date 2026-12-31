@@ -150,3 +150,51 @@ groups:
             after the last such hour.
           __dashboardUid__: telemetry-health
           __panelId__: "1"
+  - orgId: 1
+    name: clerk-calls-slow
+    folder: Alerting
+    interval: 1m
+    rules:
+      - uid: clerk-calls-slow
+        title: Clerk calls take longer than 80 seconds
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 900
+              to: 0
+            datasourceUid: victoriametrics
+            model:
+              expr: >-
+                sum by (route) (increase(agentgateway_request_duration_seconds_count{protocol="a2a"}[15m])) - sum by (route) (increase(agentgateway_request_duration_seconds_bucket{protocol="a2a", le="80.0"}[15m]))
+              instant: true
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 0
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: gte
+                    params:
+                      - 1
+              refId: B
+        for: 0s
+        keepFiringFor: 1h
+        noDataState: OK
+        execErrState: Error
+        labels:
+          severity: alert
+        annotations:
+          summary: >-
+            {{ $labels.route }} had a clerk call take longer than 80 seconds
+          description: >-
+            At least one A2A call to this clerk took longer than 80 seconds in the last 15 minutes. First check whether
+            many calls are waiting for one clerk or whether the model is slow. See the Clerk Calls Longer Than 80
+            Seconds by Route panel.
+          __dashboardUid__: hermes-fleet
+          __panelId__: "9"
