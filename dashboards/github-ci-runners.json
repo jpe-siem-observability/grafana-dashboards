@@ -381,7 +381,7 @@
       "id": 6,
       "type": "timeseries",
       "title": "PR CI health: failure ratio by org",
-      "description": "Failure divided by successful and failed pull-request runs over one hour; shown after at least five completed runs.",
+      "description": "Failure divided by successful and failed pull-request runs over one hour; shown after at least five completed runs. A cancelled run counts as not failed, unless one of its jobs failed.",
       "datasource": { "type": "prometheus", "uid": "victoriametrics" },
       "gridPos": { "x": 0, "y": 41, "w": 12, "h": 8 },
       "fieldConfig": {
