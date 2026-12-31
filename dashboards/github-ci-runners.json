@@ -110,7 +110,8 @@
     {
       "id": 13,
       "type": "stat",
-      "title": "Runs timed out, 24 h",
+      "title": "Runs cancelled or timed out, 24 h",
+      "description": "Runs, by run id, with at least one such job. GitHub reports a job that its time limit ended as cancelled.",
       "datasource": { "type": "prometheus", "uid": "victoriametrics" },
       "gridPos": { "x": 18, "y": 1, "w": 6, "h": 4 },
       "fieldConfig": {
@@ -118,7 +119,7 @@
           "unit": "none",
           "decimals": 0,
           "color": { "mode": "thresholds" },
-          "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "yellow", "value": 1 }, { "color": "red", "value": 3 }] }
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "blue", "value": null }] }
         },
         "overrides": []
       },
@@ -133,7 +134,7 @@
           "datasource": { "type": "prometheus", "uid": "victoriametrics" },
           "editorMode": "code",
           "instant": true,
-          "expr": "sum(increase(github_actions_runs_completed_total{org=~\"$org\",conclusion=\"timed_out\"}[24h]))"
+          "expr": "count(count by (org, repo, run_id) (count_over_time(github_actions_job_duration_seconds{org=~\"$org\",conclusion=~\"timed_out|cancelled\"}[24h])))"
         }
       ]
     },
@@ -226,7 +227,7 @@
           "refId": "A",
           "datasource": { "type": "prometheus", "uid": "victoriametrics" },
           "editorMode": "code",
-          "expr": "sum by (org, conclusion) (increase(github_actions_runs_completed_total{org=~\"$org\",conclusion=~\"timed_out|cancelled\"}[1h]))",
+          "expr": "count by (org, conclusion) (count by (org, repo, run_id, conclusion) (count_over_time(github_actions_job_duration_seconds{org=~\"$org\",conclusion=~\"timed_out|cancelled\"}[1h])))",
           "legendFormat": "{{org}} {{conclusion}}"
         }
       ]
@@ -401,7 +402,7 @@
           "refId": "A",
           "datasource": { "type": "prometheus", "uid": "victoriametrics" },
           "editorMode": "code",
-          "expr": "(sum by (org) (increase(github_actions_runs_completed_total{org=~\"$org\",event=\"pull_request\",conclusion=\"failure\"}[1h])) / sum by (org) (increase(github_actions_runs_completed_total{org=~\"$org\",event=\"pull_request\",conclusion=~\"success|failure\"}[1h]))) and on (org) (sum by (org) (increase(github_actions_runs_completed_total{org=~\"$org\",event=\"pull_request\"}[1h])) >= 5)",
+          "expr": "(count by (org) (count by (org, repo, run_id) (count_over_time(github_actions_job_duration_seconds{org=~\"$org\",event=\"pull_request\",conclusion=\"failure\"}[1h]))) / count by (org) (count by (org, repo, run_id) (count_over_time(github_actions_job_duration_seconds{org=~\"$org\",event=\"pull_request\",conclusion=~\"success|failure\"}[1h])))) and on (org) (count by (org) (count by (org, repo, run_id) (count_over_time(github_actions_job_duration_seconds{org=~\"$org\",event=\"pull_request\",conclusion=~\"success|failure\"}[1h]))) >= 5)",
           "legendFormat": "{{org}}"
         }
       ]
@@ -487,8 +488,8 @@
         "label": "Organization",
         "type": "query",
         "datasource": { "type": "prometheus", "uid": "victoriametrics" },
-        "query": { "query": "label_values(github_actions_runs_completed_total, org)", "refId": "org" },
-        "definition": "label_values(github_actions_runs_completed_total, org)",
+        "query": { "query": "label_values(github_actions_job_duration_seconds, org)", "refId": "org" },
+        "definition": "label_values(github_actions_job_duration_seconds, org)",
         "refresh": 2,
         "sort": 1,
         "includeAll": true,
