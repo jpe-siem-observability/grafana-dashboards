@@ -29,7 +29,7 @@ groups:
               editorMode: code
               expr: |-
                 label_replace(
-                  sum by (agent, job) (count_over_time(hermes_cron_run_outcome{outcome="failed"}[6h])) > 0,
+                  sum by (agent, job) (count_over_time(hermes_cron_run_outcome{outcome=~"failed|timed_out_.*"}[6h])) > 0,
                   "host", "$1", "agent", "([^/]+)/.*"
                 )
                 unless on (host, job)
@@ -42,6 +42,11 @@ groups:
                       "job", "$1", "job_name", "(.+)"
                     )
                   ) > 0,
+                  "host", "$1", "agent", "([^/]+)/.*"
+                )
+                unless on (host, job)
+                label_replace(
+                  sum by (agent, job) (count_over_time(hermes_cron_run_outcome{outcome="completed"}[6h])) > 0,
                   "host", "$1", "agent", "([^/]+)/.*"
                 )
               instant: true

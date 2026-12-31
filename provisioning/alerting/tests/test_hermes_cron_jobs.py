@@ -18,4 +18,6 @@ def test_hermes_cron_no_success_alert_links_to_failing_jobs_panel():
     # Outcome copies race between log sources, so joins key on host and job, never the full agent label.
     assert "unless on (host, job)" in expr
     assert "* on (job) group_left (job_name)" in expr
+    assert 'outcome=~"failed|timed_out_.*"' in expr
+    assert 'outcome="completed"' in expr
 
