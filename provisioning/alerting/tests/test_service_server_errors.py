@@ -9,3 +9,11 @@ def test_the_two_rules_differ_only_in_service():
     assert expressions[0].replace('service="s3@file"', 'service!="s3@file"') == expressions[1]
     assert storage["labels"]["severity"] == "alert"
     assert others["labels"]["severity"] == "alert"
+
+
+def test_a_few_mcp_timeouts_fire_without_a_share_of_all_answers():
+    (rule,) = load_provisioning("service-server-errors.yml")["groups"][1]["rules"]
+    query, threshold = (step["model"] for step in rule["data"])
+    assert 'service=~"mcp-.*", code="504"' in query["expr"]
+    assert "/" not in query["expr"]
+    assert threshold["conditions"][0]["evaluator"] == {"type": "gte", "params": [3]}
