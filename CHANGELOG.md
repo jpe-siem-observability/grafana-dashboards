@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.79.0](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.78.0...v1.79.0) (2026-12-31)
+
+
+### Features
+
+* **alerting:** alert when MCP requests time out ([#314](https://github.com/jpe-siem-observability/grafana-dashboards/issues/314)) ([ae7676d](https://github.com/jpe-siem-observability/grafana-dashboards/commit/ae7676d376ed37f1c91cea548da9ce768573544c))
+
+
+### Bug Fixes
+
+* **dashboards:** count GitHub Actions runs by run id ([#313](https://github.com/jpe-siem-observability/grafana-dashboards/issues/313)) ([041a8e3](https://github.com/jpe-siem-observability/grafana-dashboards/commit/041a8e3d6ed4ec1e73235300b907a7af937d0c9f))
+
 ## [1.78.0](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.77.0...v1.78.0) (2026-12-30)
 
 
