@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.80.0](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.79.1...v1.80.0) (2026-12-31)
+
+
+### Features
+
+* **dashboards:** show and alert on slow calls to the tracker clerks ([#317](https://github.com/jpe-siem-observability/grafana-dashboards/issues/317)) ([f15452e](https://github.com/jpe-siem-observability/grafana-dashboards/commit/f15452e66380d95943063046bb1a9df64708e4d2))
+
 ## [1.79.1](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.79.0...v1.79.1) (2026-12-31)
 
 
