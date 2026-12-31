@@ -26,6 +26,7 @@ def test_slow_clerk_call_alert_counts_calls_above_the_highest_bucket_and_links_i
     (rule,) = next(group for group in groups if group["name"] == "clerk-calls-slow")["rules"]
     expr = rule["data"][0]["model"]["expr"]
     assert '_count{protocol="a2a"}' in expr and '_bucket{protocol="a2a", le="80.0"}' in expr
+    assert rule["data"][1]["model"]["conditions"][0]["evaluator"] == {"type": "gte", "params": [1]}
     dashboard = json.loads((ALERTING.parents[1] / "dashboards" / "hermes-fleet.json").read_text())
     panels = {str(panel["id"]): panel for panel in dashboard["panels"]}
     assert rule["annotations"]["__dashboardUid__"] == dashboard["uid"]
