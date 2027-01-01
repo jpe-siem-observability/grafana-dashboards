@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.82.0](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.81.0...v1.82.0) (2027-01-01)
+
+
+### Features
+
+* **alerting:** report failed systemd units ([#323](https://github.com/jpe-siem-observability/grafana-dashboards/issues/323)) ([75360fd](https://github.com/jpe-siem-observability/grafana-dashboards/commit/75360fde1faad554ba68a25d122ab815341f1e20))
+
 ## [1.81.0](https://github.com/jpe-siem-observability/grafana-dashboards/compare/v1.80.0...v1.81.0) (2026-12-31)
 
 
