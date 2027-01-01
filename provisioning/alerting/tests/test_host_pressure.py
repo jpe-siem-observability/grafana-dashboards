@@ -14,6 +14,7 @@ RULES = [
     ("host-disk-low", "lt", 0.05, "15m", "OK"),
     ("mac-cpu-hot", "gt", 100, "5m", "OK"),
     ("gpu-hot", "gt", 88, "5m", "OK"),
+    ("host-unit-failed", "gt", 0, "5m", "OK"),
     ("host-no-readings", "eq", 0, "30m", "Alerting"),
 ]
 

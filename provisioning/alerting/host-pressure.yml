@@ -314,6 +314,45 @@ groups:
           __panelId__: "25"
           summary: >-
             Machine {{ $labels.instance }} has a 15-minute average GPU temperature of {{ printf "%.1f" $values.A.Value }} °C, above 88 °C; first check cooling and sustained GPU load.
+      - uid: host-unit-failed
+        title: Server or guest has a failed systemd unit
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: victoriametrics
+            model:
+              expr: >-
+                max by (nodename, guest, instance) (
+                  node_systemd_units{job=~"guest_node_exporter|pve_node_exporter", state="failed"}
+                )
+              instant: true
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 0
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: gt
+                    params: [0]
+              refId: B
+        for: 5m
+        noDataState: OK
+        execErrState: Error
+        labels:
+          severity: alert
+        annotations:
+          __dashboardUid__: homelab-overview
+          __panelId__: "2"
+          summary: >-
+            Machine {{ if $labels.nodename }}{{ $labels.nodename }}{{ else if $labels.guest }}{{ $labels.guest }}{{ else }}{{ $labels.instance }}{{ end }} has {{ $values.A.Value }} failed systemd units; `systemctl --failed` lists them.
       - uid: host-no-readings
         title: Server or Mac exporter has no readings
         condition: B
