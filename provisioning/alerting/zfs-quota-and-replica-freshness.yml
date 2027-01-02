@@ -115,8 +115,8 @@ groups:
               # A copy is a backup, a replication or a replica's snapshot; the newest
               # counts. Judged are guests that run now and ran 54 hours ago, except
               # those the backup jobs leave out. Without any copy the age counts from
-              # 1970. The backup server may be too busy to answer, so its last good reading
-              # of the past 12 hours counts; without one no guest is judged.
+              # 1970. Backups count by the exporter's last good reading of the past 12 hours;
+              # without one no guest is judged.
               # Some jobs skip one night a week: two days plus 6 hours of margin.
               expr: >-
                 WITH (
