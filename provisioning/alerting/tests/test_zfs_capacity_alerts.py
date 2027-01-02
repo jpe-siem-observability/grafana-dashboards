@@ -44,3 +44,13 @@ def test_replica_alert_checks_replica_snapshot_age_by_source():
     assert "(bulk|backup)/replica/" in replica_expr
     assert "26*3600" in replica_expr
     assert "node_filesystem_" not in replica_expr
+
+
+def test_guest_copy_alert_judges_the_newest_copy_of_living_guests():
+    query, threshold = _unique_rule("guest-copy-stale")["data"]
+    expr = query["model"]["expr"]
+
+    assert "max by (vmid)" in expr
+    assert "pbs_snapshot_vm_last_timestamp" in expr and "pve_replication_last_sync_timestamp_seconds" in expr
+    assert 'pve_guest_info{template="0"}' in expr
+    assert threshold["model"]["conditions"][0]["evaluator"] == {"type": "gt", "params": [36 * 3600]}

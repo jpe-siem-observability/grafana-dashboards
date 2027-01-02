@@ -102,3 +102,94 @@ groups:
             hours. See /d/storage-capacity.
           __dashboardUid__: storage-capacity
           __panelId__: "19"
+      - uid: guest-copy-stale
+        title: Newest copy of a guest older than 36 hours
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 900
+              to: 0
+            datasourceUid: victoriametrics
+            model:
+              # Copies come every night: one day plus half a day of margin. The newest
+              # backup or replication counts. Deleted guests keep old backups, so only
+              # guests that exist now are judged.
+              expr: >-
+                (time() - max by (vmid) (label_replace(pbs_snapshot_vm_last_timestamp, "vmid", "$1", "vm_id", "(.+)")
+                or label_replace(pve_replication_last_sync_timestamp_seconds * on (id) group_left (guest) pve_replication_info,
+                "vmid", "$1", "guest", ".+/(.+)")))
+                * on (vmid) group_left (name) max by (vmid, name) (label_replace(pve_guest_info{template="0"}, "vmid", "$1", "id", ".+/(.+)"))
+              instant: true
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 0
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: gt
+                    params:
+                      - 129600
+              refId: B
+        for: 1h
+        noDataState: OK
+        execErrState: Error
+        labels:
+          severity: alert
+          repeat: 24h
+        annotations:
+          summary: >-
+            The newest copy of guest {{ $labels.name }} ({{ $labels.vmid }}) is {{ $values.A.Value | humanizeDuration }} old
+          description: >-
+            Neither a backup nor a replication of this guest finished in the last 36
+            hours. Check its backup job on the backup server.
+          __dashboardUid__: storage-capacity
+          __panelId__: "19"
+      - uid: guest-copy-not-measured
+        title: Age of guest backups not measured
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 900
+              to: 0
+            datasourceUid: victoriametrics
+            model:
+              # Without this rule a silent exporter would hide every old copy.
+              expr: >-
+                min({__name__=~"up|pbs_up", job="pbs_exporter"}) == bool 0
+              instant: true
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 0
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: gt
+                    params:
+                      - 0
+              refId: B
+        for: 30m
+        noDataState: OK
+        execErrState: Error
+        labels:
+          severity: alert
+          repeat: 24h
+        annotations:
+          summary: >-
+            The backup server exporter does not answer, so the age of guest backups is unknown
+          description: >-
+            The backups may be fine. Check the exporter beside Prometheus, then the
+            backup server's API.
+          __dashboardUid__: storage-capacity
+          __panelId__: "19"
