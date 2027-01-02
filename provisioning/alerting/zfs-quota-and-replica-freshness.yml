@@ -115,19 +115,20 @@ groups:
               # A copy is a backup, a replication or a replica's snapshot; the newest
               # counts. Judged are guests that run now and ran 54 hours ago, except
               # those the backup jobs leave out. Without any copy the age counts from
-              # 1970. Without a live exporter no guest is judged: its backups are unseen.
+              # 1970. The backup server may be too busy to answer, so its last good reading
+              # of the past 12 hours counts; without one no guest is judged.
               # Some jobs skip one night a week: two days plus 6 hours of margin.
               expr: >-
                 WITH (
                 guests = max by (vmid, name) (label_replace(pve_guest_info{template="0"} and on (id) (pve_up == 1)
                 and on (id) (pve_up offset 54h == 1) unless on (id) pve_not_backed_up_info, "vmid", "$1", "id", ".+/(.+)")),
-                copies = max by (vmid) (label_replace(pbs_snapshot_vm_last_timestamp, "vmid", "$1", "vm_id", "(.+)")
+                copies = max by (vmid) (label_replace(last_over_time(pbs_snapshot_vm_last_timestamp[12h]), "vmid", "$1", "vm_id", "(.+)")
                 or label_replace(pve_replication_last_sync_timestamp_seconds * on (id) group_left (guest) pve_replication_info,
                 "vmid", "$1", "guest", ".+/(.+)")
                 or label_replace(zfs_dataset_creation_timestamp{name=~"(bulk|backup)/replica/.+@.+"},
                 "vmid", "$1", "name", ".+/(?:subvol|vm)-([0-9]+)-disk-.+"))
                 )
-                (time() - ((guests * on (vmid) group_left () copies) or guests * 0)) and on () (pbs_up == 1)
+                (time() - ((guests * on (vmid) group_left () copies) or guests * 0)) and on () (max_over_time(pbs_up[12h]) == 1)
               instant: true
               refId: A
           - refId: B
@@ -169,9 +170,10 @@ groups:
               to: 0
             datasourceUid: victoriametrics
             model:
-              # Without this rule a silent exporter would hide every old copy.
+              # Without a good reading the rule above judges no guest. An exporter that
+              # sends nothing counts as no good reading.
               expr: >-
-                min({__name__=~"up|pbs_up", job="pbs_exporter"}) == bool 0
+                (max(max_over_time(pbs_up[12h])) or vector(0)) == bool 0
               instant: true
               refId: A
           - refId: B
@@ -196,7 +198,7 @@ groups:
           repeat: 24h
         annotations:
           summary: >-
-            The backup server exporter does not answer, so the age of guest backups is unknown
+            The age of guest backups cannot be judged: no good reading of the backup server in the last 12 hours
           description: >-
             The backups may be fine. Check the exporter beside Prometheus, then the
             backup server's API.
