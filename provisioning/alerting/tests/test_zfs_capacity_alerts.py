@@ -52,5 +52,7 @@ def test_guest_copy_alert_judges_the_newest_copy_of_living_guests():
 
     assert "max by (vmid)" in expr
     assert "pbs_snapshot_vm_last_timestamp" in expr and "pve_replication_last_sync_timestamp_seconds" in expr
-    assert 'pve_guest_info{template="0"}' in expr
-    assert threshold["model"]["conditions"][0]["evaluator"] == {"type": "gt", "params": [36 * 3600]}
+    assert 'pve_guest_info{template="0"}' in expr and "(pve_up == 1)" in expr
+    assert "unless on (id) pve_not_backed_up_info" in expr
+    assert expr.endswith("or guests * 0)) and on () (pbs_up == 1)")
+    assert threshold["model"]["conditions"][0]["evaluator"] == {"type": "gt", "params": [54 * 3600]}
